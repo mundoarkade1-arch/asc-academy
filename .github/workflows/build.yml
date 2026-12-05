@@ -1,4 +1,4 @@
-name: Gerar APK
+name: Publicar site e gerar APK
 
 on:
   push:
@@ -14,8 +14,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # o site e o app saem do mesmo envio, com o mesmo numero de versao
+  site:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Carimbar a versao
+        run: sed -i "s/__VERSAO__/site ${{ github.run_number }}/" web/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       # o numero da execucao vira a versao; o app compara com a tag do release
       VERSION_CODE: ${{ github.run_number }}
@@ -53,6 +75,9 @@ jobs:
           if [ -z "$ALIAS" ]; then echo "::error::Nao achei chave no keystore. Confira KEYSTORE_BASE64 e KEYSTORE_PASSWORD."; exit 1; fi
           echo "Alias usado: $ALIAS"
           echo "KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+
+      - name: Carimbar a versao na capa
+        run: sed -i "s/__VERSAO__/app ${VERSION_CODE}/" web/index.html
 
       - name: Compilar APK assinado
         working-directory: android
