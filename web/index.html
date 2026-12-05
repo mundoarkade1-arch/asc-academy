@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>ASC Academy</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#080b14"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>ASC Academy</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="ASC Academy: aulas, afinador, metrônomo e cifras para aprender violão."><meta name="theme-color" content="#080b14"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>
 <style>
 /* identidade: capa de disco de violão. jacarandá, tampo de abeto, laranja e a roseta como medidor */
 :root{--bg:#f3e9d8;--card:#fffaf0;--fg:#2a160f;--mut:#755b4c;--ac:#b8421c;--on:#fff8ec;--br:#0e6e68;--ln:#e2d1b6;--wood:#3b1d12;--cream:#f8ead0;--gold:#e8a948}
@@ -65,6 +65,25 @@ nav button,nav button[aria-pressed=true]{background:none;border:0;color:var(--mu
 @media (prefers-reduced-motion:reduce){.cordas i{animation:none}}
 /* curso de ritmo */.beat span{display:flex;flex-direction:column;align-items:center}.beat small{font:600 .7rem/1 Inter,system-ui,sans-serif}.beat span:nth-child(odd) small{font-weight:800}button:disabled{opacity:.4}
 .home{display:flex;flex-direction:column;gap:14px}.home h1{font-size:2.2rem;margin:0}.show{position:relative;height:210px;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;justify-content:center}.show .cordas{height:110px;gap:16px;margin-bottom:34px}.show p{position:absolute;bottom:18px;margin:0;padding:0 16px;text-align:center;font:600 1.05rem Sora,system-ui,sans-serif;opacity:0;animation:sl 12s infinite}.show .s2{animation-delay:4s}.show .s3{animation-delay:8s}@keyframes sl{0%{opacity:0;transform:translateY(8px)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0}}@media (prefers-reduced-motion:reduce){.show p{animation:none}.show .s1{opacity:1}}.tiles button b{display:block}.tiles button small{color:var(--mut)}
+
+body{min-height:100vh;min-height:100dvh}
+/* computador e telas grandes: menu na lateral, conteudo mais largo, grades */
+@media (min-width:900px){
+body{padding-left:232px}
+main{max-width:920px;padding-block:32px 48px}
+nav{left:16px;right:auto;top:16px;bottom:16px;width:200px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:10px;border-radius:22px}
+nav button{flex:none;max-width:none;display:flex;align-items:center;gap:12px;text-align:left;font-size:.95rem;padding:12px 14px}
+nav button svg{margin:0;flex:none}
+h1{font-size:2.3rem}.home h1{font-size:2.8rem}
+.tiles{grid-template-columns:repeat(4,1fr)}
+.stats{gap:12px}
+.show{height:260px}
+#lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}#lista h2{grid-column:1/-1}
+.hero button.p{max-width:420px;display:block;margin-inline:auto}
+.capa{min-height:calc(100vh - 120px)}
+}
+@media (min-width:1500px){main{max-width:1040px}}
+@media (hover:hover){button:hover,.b:hover{border-color:rgba(94,234,212,.45)}nav button:hover{color:var(--fg)}button:disabled:hover{border-color:var(--ln)}}
 </style>
 <main id="app"></main>
 <nav id="nav"></nav>
@@ -274,7 +293,7 @@ function desvio(f,alvo){let c=1200*Math.log2(f/alvo);if(Math.abs(Math.abs(c)-120
 function mostra(c){const box=$('#afn');if(!box)return;const ok=Math.abs(c)<=5,cor=ok?'#4ade80':c<0?'#fb923c':'#f87171';box.style.setProperty('--t',cor);
 $('#agulha').style.transform=`rotate(${Math.max(-50,Math.min(50,c))*1.6}deg)`;$('#nota').textContent=(c>0?'+':'')+Math.round(c)+' cents';$('#dica').textContent=ok?'Afinada!':c<0?'Aperte a corda':'Passou: afrouxe a corda'}
 async function micStart(){try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(tab!=='afinar'){s.getTracks().forEach(t=>t.stop());return}micStop();const a=ctx(),an=a.createAnalyser();an.fftSize=4096;a.createMediaStreamSource(s).connect(an);const buf=new Float32Array(an.fftSize);mic={s};let last=0;hist=[];
-const run=t=>{mic.raf=requestAnimationFrame(run);if(t-last<80)return;last=t;an.getFloatTimeDomainData(buf);const f=pitch(buf,a.sampleRate);if(!f)return;hist.push(desvio(f,CORDAS[sel][2]));if(hist.length>5)hist.shift();mostra([...hist].sort((x,y)=>x-y)[hist.length>>1])};mic.raf=requestAnimationFrame(run);$('#dica').textContent='Toque a corda'}catch(e){const d=$('#dica');if(d)d.textContent=e&&e.name==='NotAllowedError'?'Sem permissão do microfone. Abra Ajustes do Android > Apps > ASC Academy > Permissões e libere o Microfone. Enquanto isso, use "Ouvir a corda" para afinar de ouvido.':'Não consegui usar o microfone. Use "Ouvir a corda" para afinar de ouvido.'}}
+const run=t=>{mic.raf=requestAnimationFrame(run);if(t-last<80)return;last=t;an.getFloatTimeDomainData(buf);const f=pitch(buf,a.sampleRate);if(!f)return;hist.push(desvio(f,CORDAS[sel][2]));if(hist.length>5)hist.shift();mostra([...hist].sort((x,y)=>x-y)[hist.length>>1])};mic.raf=requestAnimationFrame(run);$('#dica').textContent='Toque a corda'}catch(e){const d=$('#dica');if(d)d.textContent=e&&e.name==='NotAllowedError'?'Sem permissão do microfone. No navegador, clique no cadeado ao lado do endereço e libere o Microfone. No app Android, abra Ajustes > Apps > ASC Academy > Permissões. Enquanto isso, use "Ouvir a corda" para afinar de ouvido.':'Não consegui usar o microfone. Use "Ouvir a corda" para afinar de ouvido.'}}
 function afinar(){const k=CORDAS[sel];let t='';for(let c=-50;c<=50;c+=10){const a=c*1.6*Math.PI/180,r=c?120:112;t+=`<path d="M${150+r*Math.sin(a)} ${150-r*Math.cos(a)}L${150+132*Math.sin(a)} ${150-132*Math.cos(a)}" stroke-width="${c?2:4}" style="stroke:${c?'var(--ln)':'#4ade80'}"/>`}
 return `<h1>Afinador</h1><div class="m">Qual corda você quer afinar?</div><div class="r pegs">${CORDAS.map((c,i)=>`<button data-sel="${i}" aria-pressed="${i===sel}">${c[0]}<small>${c[1]}</small></button>`).join('')}</div><div class="c afn" id="afn"><b>${k[0]}</b> <span class="m">${k[2]} Hz</span><svg viewBox="0 0 300 165" aria-hidden="true">${t}<path id="agulha" d="M150 150V30" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="150" r="8" style="fill:var(--fg);stroke:none"/></svg><div class="big" id="nota">—</div><div id="dica" role="status">${mic?'Toque a corda':'Ligue o microfone e toque a corda'}</div><div class="r" style="justify-content:center"><button class="p" data-a="mic">Ligar microfone</button><button data-a="ref">Ouvir a corda</button></div></div><div class="m">Laranja: apertar. Verde: afinada. Vermelho: passou, afrouxar.</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -303,5 +322,6 @@ else if(d.a==='add'){const n=$('#sn').value.trim();if(!n){$('#sn').placeholder='
 function setBpm(v){S.bpm=Math.max(40,Math.min(180,v));save();$('#bpm').textContent=S.bpm;$('#sl').value=S.bpm}
 document.addEventListener('input',e=>{if(e.target.id==='sl')setBpm(+e.target.value)});
 render();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='appassets.androidplatform.net')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body></html>

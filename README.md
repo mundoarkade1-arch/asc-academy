@@ -9,8 +9,15 @@ App para estudar violão.
 Cada mudança em `web/` ou `android/` gera uma versão nova, que o app instalado obriga a instalar.
 Guarde a chave: sem ela o app instalado não aceita atualizações.
 
-## Versão web (depois)
-Ative Pages (Source: GitHub Actions) e rode o workflow "Publicar versao web".
+## Versão web (computador e celular, no navegador)
+É o mesmo código do app (pasta `web/`). Ela se publica sozinha a cada mudança em `web/`.
+
+Ativar uma vez só: no GitHub, Settings > Pages > Source: **GitHub Actions**. Depois rode o workflow "Publicar versao web" (aba Actions) ou envie qualquer mudança em `web/`. O endereço aparece no fim da execução.
+
+- No computador o menu fica na lateral e o conteúdo usa a tela larga; no celular continua igual.
+- No Chrome ou Edge aparece o botão de instalar na barra de endereço (vira um app de janela). Funciona sem internet depois da primeira visita.
+- Progresso e músicas ficam no navegador de cada aparelho (não passam do app para o site).
+- Microfone do afinador: o navegador pede permissão na primeira vez. Precisa de endereço https (o do GitHub Pages já é).
 
 ## Permissões e privacidade
 - Microfone: usado só no afinador, para medir a nota da corda no próprio aparelho. Nada é gravado nem enviado. O app pede a permissão na primeira abertura; se você negar, o botão do afinador pede de novo (ou libere em Ajustes do Android > Apps > ASC Academy > Permissões).
