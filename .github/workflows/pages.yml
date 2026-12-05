@@ -1,5 +1,7 @@
-name: Publicar versao web
+name: Publicar site (manual)
 
+# O site agora é publicado junto com o app pelo arquivo build.yml.
+# Este é só um botão de emergência: Actions > Publicar site (manual) > Run workflow.
 on:
   workflow_dispatch:
 
@@ -16,6 +18,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Carimbar a versao
+        run: sed -i "s/__VERSAO__/site manual ${{ github.run_number }}/" web/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
