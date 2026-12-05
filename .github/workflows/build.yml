@@ -1,0 +1,58 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "android/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      # o numero da execucao vira a versao; o app compara com a tag do release
+      VERSION_CODE: ${{ github.run_number }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar chave de assinatura
+        run: |
+          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "::error::Faltou o secret KEYSTORE_BASE64 (Settings > Secrets and variables > Actions)."; exit 1
+          fi
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/asc.p12"
+          echo "KEYSTORE_FILE=$RUNNER_TEMP/asc.p12" >> "$GITHUB_ENV"
+
+      - name: Compilar APK assinado
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk ASC-Academy.apk
+          gh release create "v${VERSION_CODE}" ASC-Academy.apk \
+            --title "ASC Academy 1.0.${VERSION_CODE}" \
+            --notes "Versão 1.0.${VERSION_CODE}" --latest
