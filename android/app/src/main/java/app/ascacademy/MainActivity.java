@@ -2,6 +2,7 @@ package app.ascacademy;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -105,8 +106,25 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() { updater.encerrar(); super.onDestroy(); }
 
+    private AlertDialog dialogoSair;
+
+    /** Seta de voltar do celular: volta uma tela dentro do app; so no inicio pergunta se quer sair. */
     @Override
     public void onBackPressed() {
-        if (!updater.bloqueado()) super.onBackPressed();
+        if (updater.bloqueado()) return;
+        web.evaluateJavascript("(window.ascBack?window.ascBack():'home')", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String r) {
+                if ("\"ok\"".equals(r)) return;   // a pagina voltou uma tela
+                if (dialogoSair != null && dialogoSair.isShowing()) return;
+                dialogoSair = new AlertDialog.Builder(MainActivity.this)
+                        .setMessage("Quer sair do app?")
+                        .setPositiveButton("Sair", new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int w) { finish(); }
+                        })
+                        .setNegativeButton("Ficar", null)
+                        .show();
+            }
+        });
     }
 }
