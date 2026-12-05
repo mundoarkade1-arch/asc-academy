@@ -104,19 +104,20 @@ const chords=a=>`<div class="r">${a.map(chord).join('')}</div>`;
 /* batidas: 8 colcheias; D desce, U sobe, - passa sem tocar */
 const BAT=[['Só para baixo','D-D-D-D-'],['Pop universal','D-DU-UDU'],['Balada','D-D-DUDU'],['Marcada','D-DUD-DU'],
 ['Sertanejo raiz (baixo e acorde)','B-D-b-D-'],['Moda de viola','B-DUb-DU'],['Guarânia (6/8)','6B-DD-D'],['Balada 6/8','6D-DUDU'],['Valsa (3/4)','3B-D-D-'],
-['Vanerão','D-DUDUDU'],['Xote','D--UD-DU'],['Baião','B--DB-D-'],['Samba','B-DUBXDU'],['Bossa nova','B-DD-DB-'],['Reggae','-D-D-D-D'],['Country','B-D-b-DU'],['Polca (2/4)','2B-D-'],['Marcha (2/4)','2D-DU']];
+['Vanerão','BUDUbUDU'],['Xote','D--UD-DU'],['Baião','B--DB-D-'],['Samba','B-DUBXDU'],['Bossa nova','B-DD-DB-'],['Reggae','-D-D-D-D'],['Country','B-b-DUDU'],['Polca (2/4)','2B-D-'],['Marcha (2/4)','2D-DU']];
 /* meta da batida: prefixo 2, 3 ou 6 = compasso 2/4, 3/4 ou 6/8; sem prefixo = 4/4 */
 const PM=p=>{p=p||'DUDUDUDU';const m=/^[236]/.test(p)?p[0]:'4',s=m==='4'?p:p.slice(1);return{s,n:s.length,m,lab:{'4':['1','e','2','e','3','e','4','e'],'2':['1','e','2','e'],'3':['1','e','2','e','3','e'],'6':['1','la','li','2','la','li']}[m],st:i=>m==='6'?i%3===0:i%2===0}};
+const BPMS=[70,70,70,75,80,85,60,65,90,100,100,90,100,75,80,85,100,110];
 const ALT={C:[3,0],G:[2,0],D:[1,0],A:[0,0],Am:[0,0],Em:[1,2],E:[1,2],Dm:[1,0],A7:[0,0],D7:[1,0],E7:[1,2],B7:[0,2],F:[1,3],Bm:[0,2],G7:[2,0]};
-function bass(c,alt){const f=[...CH[c]],i=f.findIndex(x=>x!=='x');let q=[i,+f[i]];if(alt&&ALT[c])q=ALT[c];pluck(hz(MIDI[q[0]]+q[1]),ctx().currentTime,.5)}
-function hit(c,ch){if(ch==='D'||ch==='U')strum(c,ch==='U');else if(ch==='B'||ch==='b')bass(c,ch==='b');else if(ch==='X')strum(c,false,.2,.07)}
+function bass(c,alt,t){const f=[...CH[c]],i=f.findIndex(x=>x!=='x');let q=[i,+f[i]];if(alt&&ALT[c])q=ALT[c];pluck(hz(MIDI[q[0]]+q[1]),t||ctx().currentTime,alt?.4:.55)}
+function hit(c,ch,t,strong){if(ch==='D')strum(c,false,strong?.3:.2,0,t);else if(ch==='U')strum(c,true,.13,0,t);else if(ch==='B'||ch==='b')bass(c,ch==='b',t);else if(ch==='X')strum(c,false,.2,.07,t)}
 const PROG=[['Primeiros passos',['Em','Am'],0],['Roda aberta',['G','D','Em','C'],1],['Sertanejo raiz',['A','E7','D'],0],['Balada dos anos 50',['C','Am','Dm','G'].concat(),2],['Blues em Lá',['A7','D7','E7'],3],['Desafio da pestana',['C','Am','F','G'],1]];
 
 let ac;const ctx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac};
 function tone(f,t,d,v,type){const a=ctx(),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
 let met=null,pat=null,gap=0;
 function metStop(){if(met){clearInterval(met.id);met=null}document.querySelectorAll('[data-met]').forEach(b=>b.textContent='Tocar metrônomo')}
-function metStart(){metStop();let next=ctx().currentTime+.1,n=0;met={q:[]};met.id=setInterval(()=>{const a=ctx();while(next<a.currentTime+.12){const P=PM(pat),L=pat?P.n:8,i=n%L,mudo=gap&&Math.floor(n/L)%(4+gap)>=4;if(mudo){}else if(P.st(i))tone(i?900:1400,next,.05,.5,'square');else if(pat&&P.s[i]!=='-')tone(600,next,.03,.15,'square');met.q.push([next,i,mudo]);next+=30/S.bpm;n++}
+function metStart(){metStop();let next=ctx().currentTime+.1,n=0;met={q:[]};met.id=setInterval(()=>{const a=ctx();while(next<a.currentTime+.12){const P=PM(pat),L=pat?P.n:8,i=n%L,mudo=gap&&Math.floor(n/L)%(4+gap)>=4;if(mudo){}else if(P.st(i))tone(i?900:1400,next,.05,.5,'square');else if(pat&&P.s[i]!=='-')tone(600,next,.03,.15,'square');if(!mudo&&pat&&tab==='ritmo'&&P.s[i]!=='-')hit('Am',P.s[i],next,P.st(i));met.q.push([next,i,mudo]);next+=30/S.bpm;n++}
 while(met.q.length&&met.q[0][0]<=a.currentTime){const q=met.q.shift(),i=q[1],sl=$('#sil');if(sl)sl.textContent=q[2]?'Silêncio: segure o tempo sozinho':'';document.querySelectorAll('.beat span').forEach((e,k)=>e.classList.toggle('on',k===i))}},25);document.querySelectorAll('[data-met]').forEach(b=>b.textContent='Parar metrônomo')}
 const metro=()=>`<div class="c"><div class="big" id="bpm">${S.bpm}</div><div class="m" style="text-align:center">batidas por minuto</div><input type="range" id="sl" min="40" max="180" value="${S.bpm}" aria-label="Velocidade"><div class="r"><button data-bpm="-5">−5</button><button data-bpm="5">+5</button><button class="p" data-met>${met?'Parar':'Tocar'} metrônomo</button></div><div class="r" role="group" aria-label="Clique que some"><span class="m">Clique que some:</span>${[0,1,2,3].map(g=>`<button data-gap="${g}" aria-pressed="${gap===g}">${g?g+' compasso'+(g>1?'s':'')+' mudo'+(g>1?'s':''):'Não'}</button>`).join('')}</div><div id="sil" class="m" role="status" style="text-align:center;min-height:1.5em"></div></div>`;
 const beat=p=>{const P=PM(p);return `<div class="beat">${[...P.s].map((c,i)=>`<span>${{D:'↓',U:'↑',B:'●',b:'○',X:'×'}[c]||'·'}<small>${P.lab[i]}</small></span>`).join('')}</div><div class="m" style="text-align:center">Número = tempo do clique. ↓ desce, ↑ sobe, · passa sem tocar. ● baixo (só a corda grave), ○ baixo alternado, × abafada com a palma.</div>`};
@@ -196,7 +197,7 @@ return `<h1>Trilha</h1><div class="c"><b>Nível ${n}</b> <span class="m">${x} XP
 
 /* som de violão */
 const MIDI=[40,45,50,55,59,64],hz=m=>440*Math.pow(2,(m-69)/12);
-function strum(n,up,vol,mute){const a=ctx();let v=[...CH[n]].map((f,i)=>f==='x'?0:hz(MIDI[i]+ +f)).filter(Boolean);if(up)v.reverse();v.forEach((f,k)=>pluck(f,a.currentTime+k*.018,vol||.22,mute))}
+function strum(n,up,vol,mute,t){const a=ctx();let v=[...CH[n]].map((f,i)=>f==='x'?0:hz(MIDI[i]+ +f)).filter(Boolean);if(up)v.reverse();v.forEach((f,k)=>pluck(f,(t||a.currentTime)+k*.018,vol||.22,mute))}
 
 /* tocar junto */
 let pl=null,cfg={seq:'G D Em C',b:1,som:true};
@@ -204,10 +205,10 @@ function plStop(){if(pl){clearTimeout(pl.t);pl=null}}
 function plStart(){plStop();metStop();ctx();const seq=cfg.seq.split(' ');pl={i:-4,n:0};const go=()=>{const p=BAT[cfg.b][1],P=PM(p),L=P.n,i=pl.i;
 if(i<0){tone(1400,ctx().currentTime,.05,.4,'square');$('#st8').textContent='Prepare: '+(-i);pl.i++;pl.t=setTimeout(go,60000/S.bpm);return}
 const c=seq[Math.floor(i/L)%seq.length],k=i%L;if(k===0){$('#cur').innerHTML=chord(c);$('#nxt').innerHTML=chord(seq[(Math.floor(i/L)+1)%seq.length]);$('#st8').textContent='Volta '+(Math.floor(i/L/seq.length)+1)}
-if(cfg.som&&P.s[k]!=='-')hit(c,P.s[k]);else if(P.st(k))tone(900,ctx().currentTime,.04,.3,'square');
+if(cfg.som&&P.s[k]!=='-')hit(c,P.s[k],0,P.st(k));else if(P.st(k))tone(900,ctx().currentTime,.04,.3,'square');
 document.querySelectorAll('.beat span').forEach((e,j)=>e.classList.toggle('on',j===k));
 if(i===seq.length*L-1){S.songsPlayed++;save()}pl.i++;pl.t=setTimeout(go,30000/S.bpm)};go()}
-function tocar(){const seq=cfg.seq.split(' ');return `<h1>Tocar junto</h1><div class="m">Os acordes passam no tempo, um a cada 4 batidas.</div><div class="r"><select id="seq" aria-label="Sequência">${PROG.some(p=>p[1].join(' ')===cfg.seq)?'':`<option selected value="${cfg.seq}">${cfg.seq}</option>`}${PROG.map(p=>`<option value="${p[1].join(' ')}" ${cfg.seq===p[1].join(' ')?'selected':''}>${p[0]}: ${p[1].join(' ')}</option>`).join('')}</select><select id="bt" aria-label="Batida">${BAT.map((b,i)=>`<option value="${i}" ${cfg.b===i?'selected':''}>${b[0]}</option>`).join('')}</select><input id="own" placeholder="Ou digite sua sequência: C G Am F" aria-label="Sua sequência"></div>
+function tocar(){const seq=cfg.seq.split(' ');return `<h1>Tocar junto</h1><div class="m">Os acordes passam no tempo, um por compasso.</div><div class="r"><select id="seq" aria-label="Sequência">${PROG.some(p=>p[1].join(' ')===cfg.seq)?'':`<option selected value="${cfg.seq}">${cfg.seq}</option>`}${PROG.map(p=>`<option value="${p[1].join(' ')}" ${cfg.seq===p[1].join(' ')?'selected':''}>${p[0]}: ${p[1].join(' ')}</option>`).join('')}</select><select id="bt" aria-label="Batida">${BAT.map((b,i)=>`<option value="${i}" ${cfg.b===i?'selected':''}>${b[0]}</option>`).join('')}</select><input id="own" placeholder="Ou digite sua sequência: C G Am F" aria-label="Sua sequência"></div>
 <div class="c"><div class="m" id="st8" style="text-align:center">Agora e próximo</div><div class="now"><div id="cur">${chord(seq[0])}</div><div id="nxt" class="next">${chord(seq[1%seq.length])}</div></div>${beat(BAT[cfg.b][1])}</div>
 <div class="r"><button class="p" data-a="pgo">Começar</button><button data-a="pstop">Parar</button><button data-a="som" aria-pressed="${cfg.som}">Som do violão</button></div><div class="r"><button data-bpm="-5">−5</button><b id="bpm">${S.bpm}</b> bpm<button data-bpm="5">+5</button><input type="range" id="sl" min="40" max="180" value="${S.bpm}" aria-label="Velocidade"></div>`}
 
@@ -230,7 +231,7 @@ if(gm&&gm.k==='nota')g=`<div class="c"><b>Que nota é essa?</b><div class="m">Se
 return `<h1>Treinos</h1><div class="r"><button data-g="troca">Corrida de acordes</button><button data-g="ouvido">Ouvido</button><button data-g="nota">Notas no braço</button></div><div class="m">Recordes: ${S.hi.troca||0} trocas, ${S.hi.ouvido||0} de ouvido, ${S.hi.nota||0} notas.</div>${g}${soloHTML()}<h2>Pentatônica de Lá menor</h2><div class="m">Casas 5 a 8. Toque junto com a bolinha destacada.</div><div id="esc">${braco(PENTA)}</div><div class="r"><button class="p" data-a="esc">Tocar escala</button><button data-a="escx">Parar</button></div><h2>Ouvir acordes</h2><div class="r">${Object.keys(CH).map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div>`}
 function answer(k,ok,certa){const n=ok?gm.n+1:0;S.hi[k]=Math.max(S.hi[k]||0,n);save();if(ok){(k==='ouvido'?ouvido:nota)(n)}else{gm.n=0;$('#fim').textContent='Quase. Era '+certa+'. Tente o próximo.';gm.wait=setTimeout(()=>{if(gm&&gm.k===k&&tab==='treinos')(k==='ouvido'?ouvido:nota)(0)},1600)}}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.m){S.done[t.dataset.m]=t.checked;save();render()}
-else if(t.id==='seq'){plStop();cfg.seq=t.value;render()}else if(t.id==='bt'){plStop();cfg.b=+t.value;render()}
+else if(t.id==='seq'){plStop();cfg.seq=t.value;render()}else if(t.id==='bt'){plStop();cfg.b=+t.value;S.bpm=BPMS[cfg.b]||S.bpm;save();render()}
 else if(t.id==='own'){const v=t.value.trim().split(/\s+/);const bad=v.filter(c=>!CH[c]);if(!v[0])return;if(bad.length){t.value='';t.placeholder='Não conheço: '+bad.join(' ')+'. Use: '+Object.keys(CH).join(' ')}else{plStop();cfg.seq=v.join(' ');render()}}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.tab){plStop();gmStop();scStop()}
@@ -348,7 +349,7 @@ else if(d.a==='rit-ok'){if(S.rit<=rc)S.rit=rc+1;ritAbre(Math.min(rc+1,RIT.length
 else if(d.dur){S.dur=+d.dur;save();render()}
 else if(d.bpm){setBpm(S.bpm+ +d.bpm)}
 else if('met' in d){met?metStop():metStart()}
-else if(d.pat){pat=BAT[d.pat]?BAT[d.pat][1]:null;if(met)metStart();render()}
+else if(d.pat){pat=BAT[d.pat]?BAT[d.pat][1]:null;if(BAT[d.pat]){S.bpm=BPMS[+d.pat]||S.bpm;save()}if(met)metStart();render()}
 else if(d.play){pat=BAT[d.play][1];metStop();tab='ritmo';render();scrollTo(0,0)}
 else if(d.del){if(b.dataset.ok){S.songs.splice(+d.del,1);lib.open=null;rollStop();save();render()}else{b.dataset.ok=1;b.textContent='Toque de novo para apagar'}}
 else if(d.a==='go'){les={p:plan(),done:false};step(0)}
