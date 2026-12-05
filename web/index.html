@@ -52,7 +52,7 @@ button.p,button[aria-pressed=true],.hero button.p{background:rgba(94,234,212,.16
 input,textarea,select{border:1px solid var(--ln);border-radius:12px;background:var(--card)}option{background:#111827}
 nav[hidden]{display:none}nav{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:616px;margin:auto;padding:6px;border-radius:22px;background:rgba(17,24,39,.6);border:1px solid var(--ln);backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass)}
 nav button,nav button[aria-pressed=true]{background:none;border:0;color:var(--mut)}nav button[aria-pressed=true]{color:var(--ac);background:rgba(94,234,212,.1)}
-.beat .on{background:var(--ac);color:var(--on)}
+.beat .on{background:var(--ac);color:var(--on)}.beat span{flex:1 1 0;min-width:0;max-width:34px}
 
 .capa{min-height:calc(100vh - 80px);display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
 .cordas{height:150px;display:flex;justify-content:center;gap:22px}.cordas i{width:var(--w);background:linear-gradient(transparent,var(--ac),var(--br),transparent);border-radius:4px;animation:vib 2.4s ease-in-out infinite;animation-delay:var(--d)}
@@ -103,25 +103,27 @@ const chords=a=>`<div class="r">${a.map(chord).join('')}</div>`;
 
 /* batidas: 8 colcheias; D desce, U sobe, - passa sem tocar */
 const BAT=[['Só para baixo','D-D-D-D-'],['Pop universal / balada','D-DU-UDU'],['Pop com baixo nos 4 tempos','D-DUD-DU'],['Valsa (3/4)','3B-D-D-'],
-['Guarânia (3 tempos, lenta)','3B-D-DU'],['Sertanejo raiz / vanerão (2/4, com abafada)','2sD---XuXu'],['Baixo e rasgueado (palheta)','B-DUb-DU'],['Balada em 6/8','6D-DUDU'],
-['Xote','B-U-X-U-'],['Baião (mesma célula do xote, mais rápida)','2BUXU'],['Samba','B-DUBXDU'],['Bossa nova','B-DD-DB-'],['Reggae (abafadinha no contratempo)','-C-C-C-C']];
-/* meta da batida: prefixo 2, 3 ou 6 = compasso 2/4, 3/4 ou 6/8; sem prefixo = 4/4. Depois do número, a letra s = cada passo é uma semicolcheia (16avo), para batidas rápidas como o vanerão. Letras: D baixo (acorde todo), U cima, u cima curto só nas cordas finas, B baixo na corda grave, b baixo alternado, X acorde abafado (raspa e fecha a palma), C corte curto do reggae, - a mão passa sem tocar */
-const PM=p=>{p=p||'DUDUDUDU';const m=/^[236]/.test(p)?p[0]:'4';let s=m==='4'?p:p.slice(1);const f=s[0]==='s';if(f)s=s.slice(1);return{s,n:s.length,m,f,dt:f?15:30,lab:f?['1','e','&','a','2','e','&','a']:{'4':['1','e','2','e','3','e','4','e'],'2':['1','e','2','e'],'3':['1','e','2','e','3','e'],'6':['1','la','li','2','la','li']}[m],st:i=>f?i%4===0:m==='6'?i%3===0:i%2===0}};
-const BPMS=[70,70,75,90,60,110,85,65,90,100,100,75,80];
+['Guarânia (3 tempos, lenta)','3B-D-DU'],['Vanerão caipira (↓ tic ↑ tic ↑)','2sD---XuXu'],['Baixo e rasgueado (palheta)','B-DUb-DU'],['Balada em 6/8','6D-DUDU'],
+['Xote','B-U-X-U-'],['Baião (mesma célula do xote, mais rápida)','2BUXU'],['Samba','B-DUBXDU'],['Bossa nova','B-DD-DB-'],['Reggae 1 (↓ abafado, ↑ no contratempo)','MuMuMuMu'],['Reggae 3 (a mais comum: ↓ e ↑↑)','sM-uuM-uuM-uuM-uu'],['Vanerão simples (↓ tic ↓ tic)','2DXDX']];
+/* meta da batida: prefixo 2, 3 ou 6 = compasso 2/4, 3/4 ou 6/8; sem prefixo = 4/4. Depois do número, a letra s = cada passo é uma semicolcheia (16avo), para batidas rápidas como o vanerão. Letras: D baixo (acorde todo), U cima, u cima curto só nas cordas finas, B baixo na corda grave, b baixo alternado, X acorde abafado (raspa e fecha a palma), M baixo abafado só nas cordas graves (desapertando o acorde), - a mão passa sem tocar */
+const PM=p=>{p=p||'DUDUDUDU';const m=/^[236]/.test(p)?p[0]:'4';let s=m==='4'?p:p.slice(1);const f=s[0]==='s';if(f)s=s.slice(1);return{s,n:s.length,m,f,dt:f?15:30,lab:f?Array.from({length:s.length},(_,i)=>i%4===0?String(i/4+1):['','e','&','a'][i%4]):{'4':['1','e','2','e','3','e','4','e'],'2':['1','e','2','e'],'3':['1','e','2','e','3','e'],'6':['1','la','li','2','la','li']}[m],st:i=>f?i%4===0:m==='6'?i%3===0:i%2===0}};
+const BPMS=[70,70,75,90,60,120,85,65,90,100,100,75,70,70,120];
 const ALT={C:[3,0],G:[2,0],D:[1,0],A:[0,0],Am:[0,0],Em:[1,2],E:[1,2],Dm:[1,0],A7:[0,0],D7:[1,0],E7:[1,2],B7:[0,2],F:[1,3],Bm:[0,2],G7:[2,0]};
 function bass(c,alt,t){const f=[...CH[c]],i=f.findIndex(x=>x!=='x');let q=[i,+f[i]];if(alt&&ALT[c])q=ALT[c];pluck(hz(MIDI[q[0]]+q[1]),t||ctx().currentTime,alt?.4:.55)}
 function hit(c,ch,t,strong){const w=t||ctx().currentTime;
 if(ch==='D')strum(c,false,strong?.3:.2,0,t);
 else if(ch==='U')strum(c,true,.13,0,t);
-else if(ch==='u')hi(c,w,.3,.1,3);
+else if(ch==='u')hi(c,w,.5,.12,3);
 else if(ch==='B'||ch==='b')bass(c,ch==='b',t);
-else if(ch==='X'){damp(w);strum(c,false,.2,.04,t,true);scratch(w,.9,2200)}
-else if(ch==='C'){damp(w);hi(c,w,.2,.05,4,true);scratch(w,.45,3600)}}
+else if(ch==='X'){damp(w);strum(c,false,.1,.03,t,true);scratch(w,.85,2000,.9)}
+else if(ch==='M'){damp(w);lo(c,w,.38,.06,3);scratch(w,.85,1400,.9)}}
+/* baixo abafado: so as 3 cordas graves, curto (o toque para baixo do reggae, com o acorde desapertado) */
+function lo(c,w,vol,dur,n){[...CH[c]].map((f,i)=>f==='x'?0:hz(MIDI[i]+ +f)).filter(Boolean).slice(0,n).forEach((f,k)=>pluck(f,w+k*.008,vol,dur,true))}
 /* so as cordas mais finas, curto e seco (cima do vanerão, corte do reggae) */
 function hi(c,w,vol,dur,n,direct){[...CH[c]].map((f,i)=>f==='x'?0:hz(MIDI[i]+ +f)).filter(Boolean).slice(-n).reverse().forEach((f,k)=>pluck(f,w+k*.007,vol,dur,direct))}
 /* barulho de palma batendo nas cordas abafadas: é isso que faz o "tic" */
 let NB=null;
-function scratch(t,v,fc){const a=ctx();if(!NB){const n=Math.floor(a.sampleRate*.06);NB=a.createBuffer(1,n,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4)}const s=a.createBufferSource();s.buffer=NB;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=fc||2500;f.Q.value=.7;const g=a.createGain();g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start(t||0)}
+function scratch(t,v,fc,q){const a=ctx();if(!NB){const n=Math.floor(a.sampleRate*.06);NB=a.createBuffer(1,n,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4)}const s=a.createBufferSource();s.buffer=NB;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=fc||2500;f.Q.value=q||.7;const g=a.createGain();g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start(t||0)}
 const PROG=[['Primeiros passos',['Em','Am'],0],['Roda aberta',['G','D','Em','C'],1],['Sertanejo raiz',['A','E7','D'],0],['Balada dos anos 50',['C','Am','Dm','G'].concat(),2],['Blues em Lá',['A7','D7','E7'],3],['Desafio da pestana',['C','Am','F','G'],1]];
 
 const VERSAO='__VERSAO__';
@@ -132,11 +134,11 @@ function metStop(){if(met){clearInterval(met.id);met=null}document.querySelector
 function metStart(){metStop();if(tab==='ritmo')warm(['Am']);let next=ctx().currentTime+.1,n=0;met={q:[]};met.id=setInterval(()=>{const a=ctx();while(next<a.currentTime+.12){const P=PM(pat),L=pat?P.n:8,i=n%L,mudo=gap&&Math.floor(n/L)%(4+gap)>=4;if(mudo){}else if(P.st(i))tone(i?900:1400,next,.05,.5,'square');else if(pat&&P.s[i]!=='-')tone(600,next,.03,.15,'square');if(!mudo&&pat&&tab==='ritmo'&&P.s[i]!=='-')hit('Am',P.s[i],next,P.st(i));met.q.push([next,i,mudo]);next+=P.dt/S.bpm;n++}
 while(met.q.length&&met.q[0][0]<=a.currentTime){const q=met.q.shift(),i=q[1],sl=$('#sil');if(sl)sl.textContent=q[2]?'Silêncio: segure o tempo sozinho':'';document.querySelectorAll('.beat span').forEach((e,k)=>e.classList.toggle('on',k===i))}},25);document.querySelectorAll('[data-met]').forEach(b=>b.textContent='Parar metrônomo')}
 const metro=()=>`<div class="c"><div class="big" id="bpm">${S.bpm}</div><div class="m" style="text-align:center">batidas por minuto</div><input type="range" id="sl" min="40" max="180" value="${S.bpm}" aria-label="Velocidade"><div class="r"><button data-bpm="-5">−5</button><button data-bpm="5">+5</button><button class="p" data-met>${met?'Parar':'Tocar'} metrônomo</button></div><div class="r" role="group" aria-label="Clique que some"><span class="m">Clique que some:</span>${[0,1,2,3].map(g=>`<button data-gap="${g}" aria-pressed="${gap===g}">${g?g+' compasso'+(g>1?'s':'')+' mudo'+(g>1?'s':''):'Não'}</button>`).join('')}</div><div id="sil" class="m" role="status" style="text-align:center;min-height:1.5em"></div></div>`;
-const beat=p=>{const P=PM(p);return `<div class="beat">${[...P.s].map((c,i)=>`<span>${{D:'↓',U:'↑',u:'↑',B:'●',b:'○',X:'×',C:'↑×'}[c]||'·'}<small>${P.lab[i]}</small></span>`).join('')}</div><div class="m" style="text-align:center">Número = tempo do clique. ↓ desce, ↑ sobe, · passa sem tocar. ● baixo (só a corda grave), ○ baixo alternado, × abafada: raspa as cordas e fecha a palma por cima, som seco (o "tic"). ↑× corte curto e abafado para cima (reggae).</div>`};
+const beat=p=>{const P=PM(p);return `<div class="beat"${P.n>8?' style="font-size:1rem;gap:2px"':''}>${[...P.s].map((c,i)=>`<span>${{D:'↓',U:'↑',u:'↑',B:'●',b:'○',X:'×',M:'↓×'}[c]||'·'}<small>${P.lab[i]}</small></span>`).join('')}</div><div class="m" style="text-align:center">Número = tempo do clique. ↓ desce, ↑ sobe, · passa sem tocar. ● baixo (só a corda grave), ○ baixo alternado, × abafada: raspa as cordas e fecha a palma por cima, som seco (o "tic"). ↓× baixo abafado só nas cordas graves, com o acorde desapertado (reggae).</div>`};
 
 /* plano: minutos para 60 */
 /* aula progressiva: uma batida nova por semana (da mais fácil para a mais difícil) e um par de acordes novo quando bate a meta */
-const RO=[0,1,2,6,3,4,5,8,9,12,10,11,7];
+const RO=[0,1,2,6,3,4,14,5,8,9,12,13,10,11,7];
 const TR=[['Em','Am'],['Am','C'],['C','G'],['G','D'],['D','A'],['A','E7'],['E','A'],['G','Em'],['D','Em'],['C','F'],['Am','F'],['G','Bm']];
 const trKey=p=>p.join('-'),META=15;
 const trIdx=()=>{let i=0;while(i<TR.length-1&&(S.best[trKey(TR[i])]||0)>=META)i++;return i};

@@ -36,3 +36,27 @@ Legenda: ↓ baixo (acorde todo), ↑ cima, ● baixo na corda grave, × abafada
 
 ## Ainda não confirmado
 Samba e bossa nova continuam como estavam (convenção); as fontes que achei não mostram o padrão em texto. A guarânia em 3 tempos segue o que o usuário pediu e a fonte confirma; algumas fontes acadêmicas escrevem em 6/8.
+
+
+---
+
+# Revisão 3: reggae e vanerão refeitos
+
+## Reggae (Cifra Club, "Variações da batida de reggae": 10 variações, mesma ideia)
+- Os toques **para baixo** são abafados e só nas **cordas graves** (bordões), desapertando o acorde sem desmontá-lo.
+- A acentuação no **contratempo** é um toque **para cima** só nas **cordas finas** (primas).
+- Metrônomo de treino sugerido pela fonte: 66 BPM.
+- No app: **Reggae 1** `↓× ↑ ↓× ↑ ↓× ↑ ↓× ↑` (variação 1) e **Reggae 3** `↓× ↑↑ ↓× ↑↑ ...` (variação 3, a mais comum).
+
+## Vanerão
+- **Caipira** (Cifra Club, batida caipira = vanero/vanerão): acorde para baixo, depois abafa e cima alternados: `↓ × ↑ × ↑`, em 2/4 com grade de 16avos.
+- **Simples** (fórum da Cifra Club): `↓ ↑ ↓ ↑` com `T A T A` (todas as cordas, abafado, todas, abafado): `↓ × ↓ ×`.
+- Andamento: vaneira moderada ~92 a 118, vanerão ~118 a 148. No app: 120.
+
+## Som
+- A abafada (×) agora é um acorde curto sem soar + barulho de palma; o baixo abafado do reggae (↓×) usa só as 3 cordas graves.
+- Toda abafada corta o que estava soando antes.
+
+## Ainda não confirmado
+- A variação "completa" do vanerão (↓ ↑ ↑ ↓ ↑ ↑ ↓) vem de um comentário de fórum com a notação truncada, por isso não entrou.
+- Samba e bossa seguem por convenção.
