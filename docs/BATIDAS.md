@@ -1,20 +1,38 @@
-# Auditoria das batidas
+# Auditoria das batidas (v2, com pesquisa)
 
-Legenda: D baixo (palheta desce), U cima, B baixo na corda grave, b baixo alternado, X acorde abafado (seco), C corte curto do reggae, - a mão passa sem tocar.
+Legenda: ↓ baixo (acorde todo), ↑ cima, ● baixo na corda grave, × abafada (raspa e fecha a palma, o "tic"), ↑× corte curto do reggae.
 
-## O que mudou
-| Batida | Antes | Agora | Motivo |
-|---|---|---|---|
-| Vanerão | 4/4 `BUDUbUDU`, sem nenhuma abafada | 2/4 `BXbX` (baixo, abafada, baixo alternado, abafada) | Vanera, vanerinha e vanerão têm o mesmo compasso binário (2/4); só muda a velocidade. Vem da habanera. A abafada era o que faltava. |
-| Guarânia | 6/8 `B-DD-D` | 3 tempos `B-D-DU` (baixo, acorde, acorde para baixo e para cima), lenta (60) | Pedido do usuário: contagem de 3. As fontes escrevem a guarânia em 6/8 (às vezes sentida em 3/4), então os dois lados têm base; o app usa a contagem de 3. |
-| Reggae | `-D-D-D-D` (acorde inteiro soando) | `-C-C-C-C` (corte curto e abafado no contratempo) | O reggae é a "abafadinha" no contratempo, não o acorde solto. |
-| Moda de viola | `B-DUb-DU` | Renomeada "Country (baixo, acorde, baixo, acorde)" | Não achei fonte confiável para o padrão de "moda de viola"; o padrão é o clássico boom-chicka do country. |
-| Country | `B-b-DUDU` | Renomeada "Baixos e rasgueado" | Nome genérico e honesto: dois baixos e depois um rasgueado. Era parecida demais com a anterior. |
-| Polca (2/4) | `2B-D-` (igual à metade do Sertanejo raiz) | `2B-DD` | Eram a mesma batida com nomes diferentes. |
-| Balada 6/8 | "Balada 6/8" | "Balada em 6/8" | Só o nome. É uma batida em 6/8 de verdade, diferente da guarânia. |
+## Fontes usadas
+- Cifra Club (via Terra), "Como fazer batida sertaneja": a batida caipira / moda de viola é o vanero ou vanerão: `↓ × ↑ × ↑`, abafamento com a mão direita.
+- Manual prático de violão gaúcho (Marcello Caminha): vanera é sempre 2/4, vem da habanera, vanerão é a mesma coisa mais rápido; usa elementos de ruído (BAT, ABAF = raspar e abafar com a palma).
+- Brasil de Fato: guarânia é "música em três tempos, só que lenta".
+- Cursa e Superprof: reggae = toques curtos e abafados nos contratempos; balada/pop universal = ↓ ↓↑ ↑↓↑.
+- Armando Leite Guitar School: xote/baião = grave, cima, abafa, cima (baião é o xote acelerado).
 
-A abafada (X) também ficou mais audível (mais forte e mais curta).
+## Lista final (13 batidas, sem duplicatas)
+| # | Batida | Compasso | Padrão | Base |
+|---|---|---|---|---|
+| 0 | Só para baixo | 4/4 | `D-D-D-D-` | básica |
+| 1 | Pop universal / balada | 4/4 | `D-DU-UDU` | Cursa, Cifra Club |
+| 2 | Pop com baixo nos 4 tempos | 4/4 | `D-DUD-DU` | Cursa |
+| 3 | Valsa | 3/4 | `B-D-D-` | Superprof, manual gaúcho |
+| 4 | Guarânia | 3 tempos, lenta | `B-D-DU` | Brasil de Fato (3 tempos), Cifra Club (↓ ↑) |
+| 5 | Sertanejo raiz / vanerão | 2/4 em 16avos | `↓ · · · × ↑ × ↑` | Cifra Club, manual gaúcho |
+| 6 | Baixo e rasgueado (palheta) | 4/4 | `B-DUb-DU` | Cursa |
+| 7 | Balada em 6/8 | 6/8 | `D-DUDU` | convenção |
+| 8 | Xote | 4/4 | `B-U-X-U-` | Armando Leite |
+| 9 | Baião | 2/4 | `BUXU` (mesma célula, mais rápido) | Armando Leite |
+| 10 | Samba | 4/4 | `B-DUBXDU` | convenção (não confirmado) |
+| 11 | Bossa nova | 4/4 | `B-DD-DB-` | convenção (não confirmado) |
+| 12 | Reggae | 4/4 | `-C-C-C-C` | Cursa, MusicRadar |
 
-## Não verificado
-- Os padrões exatos de cada batida variam por região e por violonista; as fontes que achei confirmam compasso e origem (vanerão 2/4, guarânia 6/8 ou 3, reggae no contratempo), não a mão direita nota a nota. Ouça e ajuste com o seu ouvido.
-- Nada foi testado em aparelho Android; o Java não foi compilado aqui.
+## O que mudou e por quê
+- **Vanerão e sertanejo raiz eram duas entradas da mesma batida.** Viraram uma só (a música da biblioteca que usava "sertanejo raiz" agora toca o vanerão). O padrão agora é o da fonte: acorde no tempo 1 e, no tempo 2, quatro toques rápidos (abafa, cima, abafa, cima). Foi preciso criar a grade de 16avos no app.
+- **A abafada agora soa como abafada.** Antes era só uma corda tocada curta. Agora tem o barulho da palma e ela corta o acorde que estava soando.
+- **Guarânia** passou para 3 tempos, lenta. Valsa e guarânia têm o mesmo compasso; a guarânia é mais lenta e fecha com baixo-e-cima.
+- **Reggae**: corte curto e abafado no contratempo, calando o que soava antes.
+- **Removidos por serem repetidos ou sem fonte:** "Marcada" (igual ao pop com baixo), "Balada" `D-D-DUDU` (sem fonte, igual a variações do pop), Country e "Baixos e rasgueado" (parecidos com a batida de palheta), Polca e Marcha (sem fonte confiável para o padrão).
+- **"Tocar junto":** a agenda do tempo agora usa o relógio do áudio (antes usava setTimeout) e as notas são guardadas em cache (antes cada toque sintetizava 6 notas de 3 segundos e travava o ritmo em batidas rápidas). Essa era uma causa provável de o tocar junto soar errado.
+
+## Ainda não confirmado
+Samba e bossa nova continuam como estavam (convenção); as fontes que achei não mostram o padrão em texto. A guarânia em 3 tempos segue o que o usuário pediu e a fonte confirma; algumas fontes acadêmicas escrevem em 6/8.

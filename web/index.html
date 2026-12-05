@@ -102,31 +102,41 @@ return `<div class="ch"><b>${n}</b><svg viewBox="0 0 90 108" role="img" aria-lab
 const chords=a=>`<div class="r">${a.map(chord).join('')}</div>`;
 
 /* batidas: 8 colcheias; D desce, U sobe, - passa sem tocar */
-const BAT=[['Só para baixo','D-D-D-D-'],['Pop universal','D-DU-UDU'],['Balada','D-D-DUDU'],['Marcada','D-DUD-DU'],
-['Sertanejo raiz (baixo e acorde)','B-D-b-D-'],['Country (baixo, acorde, baixo, acorde)','B-DUb-DU'],['Guarânia (3 tempos, lenta)','3B-D-DU'],['Balada em 6/8','6D-DUDU'],['Valsa (3/4)','3B-D-D-'],
-['Vanerão (2/4, com abafada)','2BXbX'],['Xote','D--UD-DU'],['Baião','B--DB-D-'],['Samba','B-DUBXDU'],['Bossa nova','B-DD-DB-'],['Reggae (abafadinha no contratempo)','-C-C-C-C'],['Baixos e rasgueado','B-b-DUDU'],['Polca (2/4)','2B-DD'],['Marcha (2/4)','2D-DU']];
-/* meta da batida: prefixo 2, 3 ou 6 = compasso 2/4, 3/4 ou 6/8; sem prefixo = 4/4. Letras: D baixo, U cima, B baixo (corda grave), b baixo alternado, X acorde abafado, C corte curto do reggae */
-const PM=p=>{p=p||'DUDUDUDU';const m=/^[236]/.test(p)?p[0]:'4',s=m==='4'?p:p.slice(1);return{s,n:s.length,m,lab:{'4':['1','e','2','e','3','e','4','e'],'2':['1','e','2','e'],'3':['1','e','2','e','3','e'],'6':['1','la','li','2','la','li']}[m],st:i=>m==='6'?i%3===0:i%2===0}};
-const BPMS=[70,70,70,75,80,85,60,65,90,110,100,90,100,75,80,85,100,110];
+const BAT=[['Só para baixo','D-D-D-D-'],['Pop universal / balada','D-DU-UDU'],['Pop com baixo nos 4 tempos','D-DUD-DU'],['Valsa (3/4)','3B-D-D-'],
+['Guarânia (3 tempos, lenta)','3B-D-DU'],['Sertanejo raiz / vanerão (2/4, com abafada)','2sD---XuXu'],['Baixo e rasgueado (palheta)','B-DUb-DU'],['Balada em 6/8','6D-DUDU'],
+['Xote','B-U-X-U-'],['Baião (mesma célula do xote, mais rápida)','2BUXU'],['Samba','B-DUBXDU'],['Bossa nova','B-DD-DB-'],['Reggae (abafadinha no contratempo)','-C-C-C-C']];
+/* meta da batida: prefixo 2, 3 ou 6 = compasso 2/4, 3/4 ou 6/8; sem prefixo = 4/4. Depois do número, a letra s = cada passo é uma semicolcheia (16avo), para batidas rápidas como o vanerão. Letras: D baixo (acorde todo), U cima, u cima curto só nas cordas finas, B baixo na corda grave, b baixo alternado, X acorde abafado (raspa e fecha a palma), C corte curto do reggae, - a mão passa sem tocar */
+const PM=p=>{p=p||'DUDUDUDU';const m=/^[236]/.test(p)?p[0]:'4';let s=m==='4'?p:p.slice(1);const f=s[0]==='s';if(f)s=s.slice(1);return{s,n:s.length,m,f,dt:f?15:30,lab:f?['1','e','&','a','2','e','&','a']:{'4':['1','e','2','e','3','e','4','e'],'2':['1','e','2','e'],'3':['1','e','2','e','3','e'],'6':['1','la','li','2','la','li']}[m],st:i=>f?i%4===0:m==='6'?i%3===0:i%2===0}};
+const BPMS=[70,70,75,90,60,110,85,65,90,100,100,75,80];
 const ALT={C:[3,0],G:[2,0],D:[1,0],A:[0,0],Am:[0,0],Em:[1,2],E:[1,2],Dm:[1,0],A7:[0,0],D7:[1,0],E7:[1,2],B7:[0,2],F:[1,3],Bm:[0,2],G7:[2,0]};
 function bass(c,alt,t){const f=[...CH[c]],i=f.findIndex(x=>x!=='x');let q=[i,+f[i]];if(alt&&ALT[c])q=ALT[c];pluck(hz(MIDI[q[0]]+q[1]),t||ctx().currentTime,alt?.4:.55)}
-function hit(c,ch,t,strong){if(ch==='D')strum(c,false,strong?.3:.2,0,t);else if(ch==='U')strum(c,true,.13,0,t);else if(ch==='B'||ch==='b')bass(c,ch==='b',t);else if(ch==='X')strum(c,false,.26,.06,t);else if(ch==='C')chop(c,t)}
-/* corte do reggae: so as cordas finas, para cima, curto e seco */
-function chop(c,t){const a=ctx(),w=t||a.currentTime;[...CH[c]].map((f,i)=>f==='x'?0:hz(MIDI[i]+ +f)).filter(Boolean).slice(-4).reverse().forEach((f,k)=>pluck(f,w+k*.008,.24,.05))}
+function hit(c,ch,t,strong){const w=t||ctx().currentTime;
+if(ch==='D')strum(c,false,strong?.3:.2,0,t);
+else if(ch==='U')strum(c,true,.13,0,t);
+else if(ch==='u')hi(c,w,.3,.1,3);
+else if(ch==='B'||ch==='b')bass(c,ch==='b',t);
+else if(ch==='X'){damp(w);strum(c,false,.2,.04,t,true);scratch(w,.9,2200)}
+else if(ch==='C'){damp(w);hi(c,w,.2,.05,4,true);scratch(w,.45,3600)}}
+/* so as cordas mais finas, curto e seco (cima do vanerão, corte do reggae) */
+function hi(c,w,vol,dur,n,direct){[...CH[c]].map((f,i)=>f==='x'?0:hz(MIDI[i]+ +f)).filter(Boolean).slice(-n).reverse().forEach((f,k)=>pluck(f,w+k*.007,vol,dur,direct))}
+/* barulho de palma batendo nas cordas abafadas: é isso que faz o "tic" */
+let NB=null;
+function scratch(t,v,fc){const a=ctx();if(!NB){const n=Math.floor(a.sampleRate*.06);NB=a.createBuffer(1,n,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4)}const s=a.createBufferSource();s.buffer=NB;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=fc||2500;f.Q.value=.7;const g=a.createGain();g.gain.value=v;s.connect(f).connect(g).connect(a.destination);s.start(t||0)}
 const PROG=[['Primeiros passos',['Em','Am'],0],['Roda aberta',['G','D','Em','C'],1],['Sertanejo raiz',['A','E7','D'],0],['Balada dos anos 50',['C','Am','Dm','G'].concat(),2],['Blues em Lá',['A7','D7','E7'],3],['Desafio da pestana',['C','Am','F','G'],1]];
 
+const VERSAO='__VERSAO__';
 let ac;const ctx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac};
 function tone(f,t,d,v,type){const a=ctx(),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
 let met=null,pat=null,gap=0;
 function metStop(){if(met){clearInterval(met.id);met=null}document.querySelectorAll('[data-met]').forEach(b=>b.textContent='Tocar metrônomo')}
-function metStart(){metStop();let next=ctx().currentTime+.1,n=0;met={q:[]};met.id=setInterval(()=>{const a=ctx();while(next<a.currentTime+.12){const P=PM(pat),L=pat?P.n:8,i=n%L,mudo=gap&&Math.floor(n/L)%(4+gap)>=4;if(mudo){}else if(P.st(i))tone(i?900:1400,next,.05,.5,'square');else if(pat&&P.s[i]!=='-')tone(600,next,.03,.15,'square');if(!mudo&&pat&&tab==='ritmo'&&P.s[i]!=='-')hit('Am',P.s[i],next,P.st(i));met.q.push([next,i,mudo]);next+=30/S.bpm;n++}
+function metStart(){metStop();if(tab==='ritmo')warm(['Am']);let next=ctx().currentTime+.1,n=0;met={q:[]};met.id=setInterval(()=>{const a=ctx();while(next<a.currentTime+.12){const P=PM(pat),L=pat?P.n:8,i=n%L,mudo=gap&&Math.floor(n/L)%(4+gap)>=4;if(mudo){}else if(P.st(i))tone(i?900:1400,next,.05,.5,'square');else if(pat&&P.s[i]!=='-')tone(600,next,.03,.15,'square');if(!mudo&&pat&&tab==='ritmo'&&P.s[i]!=='-')hit('Am',P.s[i],next,P.st(i));met.q.push([next,i,mudo]);next+=P.dt/S.bpm;n++}
 while(met.q.length&&met.q[0][0]<=a.currentTime){const q=met.q.shift(),i=q[1],sl=$('#sil');if(sl)sl.textContent=q[2]?'Silêncio: segure o tempo sozinho':'';document.querySelectorAll('.beat span').forEach((e,k)=>e.classList.toggle('on',k===i))}},25);document.querySelectorAll('[data-met]').forEach(b=>b.textContent='Parar metrônomo')}
 const metro=()=>`<div class="c"><div class="big" id="bpm">${S.bpm}</div><div class="m" style="text-align:center">batidas por minuto</div><input type="range" id="sl" min="40" max="180" value="${S.bpm}" aria-label="Velocidade"><div class="r"><button data-bpm="-5">−5</button><button data-bpm="5">+5</button><button class="p" data-met>${met?'Parar':'Tocar'} metrônomo</button></div><div class="r" role="group" aria-label="Clique que some"><span class="m">Clique que some:</span>${[0,1,2,3].map(g=>`<button data-gap="${g}" aria-pressed="${gap===g}">${g?g+' compasso'+(g>1?'s':'')+' mudo'+(g>1?'s':''):'Não'}</button>`).join('')}</div><div id="sil" class="m" role="status" style="text-align:center;min-height:1.5em"></div></div>`;
-const beat=p=>{const P=PM(p);return `<div class="beat">${[...P.s].map((c,i)=>`<span>${{D:'↓',U:'↑',B:'●',b:'○',X:'×',C:'↑×'}[c]||'·'}<small>${P.lab[i]}</small></span>`).join('')}</div><div class="m" style="text-align:center">Número = tempo do clique. ↓ desce, ↑ sobe, · passa sem tocar. ● baixo (só a corda grave), ○ baixo alternado, × abafada com a palma (acorde seco, sem deixar soar). ↑× corte curto e abafado para cima (reggae).</div>`};
+const beat=p=>{const P=PM(p);return `<div class="beat">${[...P.s].map((c,i)=>`<span>${{D:'↓',U:'↑',u:'↑',B:'●',b:'○',X:'×',C:'↑×'}[c]||'·'}<small>${P.lab[i]}</small></span>`).join('')}</div><div class="m" style="text-align:center">Número = tempo do clique. ↓ desce, ↑ sobe, · passa sem tocar. ● baixo (só a corda grave), ○ baixo alternado, × abafada: raspa as cordas e fecha a palma por cima, som seco (o "tic"). ↑× corte curto e abafado para cima (reggae).</div>`};
 
 /* plano: minutos para 60 */
 /* aula progressiva: uma batida nova por semana (da mais fácil para a mais difícil) e um par de acordes novo quando bate a meta */
-const RO=[0,2,1,3,4,8,5,10,11,9,12,13,15];
+const RO=[0,1,2,6,3,4,5,8,9,12,10,11,7];
 const TR=[['Em','Am'],['Am','C'],['C','G'],['G','D'],['D','A'],['A','E7'],['E','A'],['G','Em'],['D','Em'],['C','F'],['Am','F'],['G','Bm']];
 const trKey=p=>p.join('-'),META=15;
 const trIdx=()=>{let i=0;while(i<TR.length-1&&(S.best[trKey(TR[i])]||0)>=META)i++;return i};
@@ -185,7 +195,14 @@ function pitch(b,sr){let rms=0;for(const v of b)rms+=v*v;if(Math.sqrt(rms/b.leng
 for(let t=1;t<=max;t++){let s=0;for(let i=0;i<N;i++){const x=b[i]-b[i+t];s+=x*x}sum+=s;d[t]=sum?s*t/sum:1}
 for(let t=min;t<max;t++)if(d[t]<.15){while(t+1<max&&d[t+1]<d[t])t++;const a=d[t-1],c=d[t],e=d[t+1],q=a-2*c+e;return sr/(t+(q?(a-e)/(2*q):0))}return 0}
 /* corda dedilhada (Karplus-Strong) */
-function pluck(f,when,vol,dur){const a=ctx(),sr=a.sampleRate,b=a.createBuffer(1,sr*3,sr),d=b.getChannelData(0),p=sr/f,n=Math.floor(p-.5),fr=p-.5-n,C=(1-fr)/(1+fr);let x1=0,y1=0;const l=new Float32Array(n).map(()=>Math.random()-.5);let j=0,prev=0;for(let i=0;i<d.length;i++){const v=l[j],lp=.998*(v+prev)/2;prev=v;const y=C*lp+x1-C*y1;x1=lp;y1=y;l[j]=y;d[i]=v;j=(j+1)%n}const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=vol||.6;if(dur){const w=when||a.currentTime;g.gain.setValueAtTime(g.gain.value,w);g.gain.exponentialRampToValueAtTime(.001,w+dur)}s.connect(g).connect(a.destination);s.start(when||0)}
+const PB={};
+function pbuf(f){const a=ctx(),sr=a.sampleRate,key=Math.round(f*20)+'_'+sr;if(PB[key])return PB[key];const b=a.createBuffer(1,Math.floor(sr*2.5),sr),d=b.getChannelData(0),p=sr/f,n=Math.floor(p-.5),fr=p-.5-n,C=(1-fr)/(1+fr);let x1=0,y1=0;const l=new Float32Array(n).map(()=>Math.random()-.5);let j=0,prev=0;for(let i=0;i<d.length;i++){const v=l[j],lp=.998*(v+prev)/2;prev=v;const y=C*lp+x1-C*y1;x1=lp;y1=y;l[j]=y;d[i]=v;j=(j+1)%n}PB[key]=b;return b}
+function warm(list){const seen={};(list||[]).forEach(c=>{if(!CH[c]||seen[c])return;seen[c]=1;const f=[...CH[c]];f.forEach((x,i)=>{if(x!=='x')pbuf(hz(MIDI[i]+ +x))});const k=f.findIndex(x=>x!=='x');pbuf(hz(MIDI[k]+ +f[k]));if(ALT[c])pbuf(hz(MIDI[ALT[c][0]]+ALT[c][1]))})}
+let RB=null;
+function rbus(){const a=ctx();if(!RB||RB.c!==a){const g=a.createGain();g.connect(a.destination);RB={c:a,g}}return RB.g}
+/* a palma fecha sobre as cordas: tudo o que ainda soava para na hora (o acorde do tempo 1 do vanerão, por exemplo) */
+function damp(t){const g=rbus().gain;g.setValueAtTime(1,Math.max(0,t-.002));g.linearRampToValueAtTime(.03,t+.004);g.setValueAtTime(.03,t+.035);g.linearRampToValueAtTime(1,t+.04)}
+function pluck(f,when,vol,dur,direct){const a=ctx(),s=a.createBufferSource();s.buffer=pbuf(f);const g=a.createGain();g.gain.value=vol||.6;const w=when||a.currentTime;if(dur){g.gain.setValueAtTime(g.gain.value,w);g.gain.exponentialRampToValueAtTime(.001,w+dur)}s.connect(g).connect(direct?a.destination:rbus());s.start(when||0);if(dur)s.stop(w+dur+.05)}
 
 
 /* ---------- XP, trilha, tocar junto, jogos, escalas ---------- */
@@ -207,17 +224,20 @@ return `<h1>Trilha</h1><div class="c"><b>Nível ${n}</b> <span class="m">${x} XP
 
 /* som de violão */
 const MIDI=[40,45,50,55,59,64],hz=m=>440*Math.pow(2,(m-69)/12);
-function strum(n,up,vol,mute,t){const a=ctx();let v=[...CH[n]].map((f,i)=>f==='x'?0:hz(MIDI[i]+ +f)).filter(Boolean);if(up)v.reverse();v.forEach((f,k)=>pluck(f,(t||a.currentTime)+k*.018,vol||.22,mute))}
+function strum(n,up,vol,mute,t,direct){const a=ctx();let v=[...CH[n]].map((f,i)=>f==='x'?0:hz(MIDI[i]+ +f)).filter(Boolean);if(up)v.reverse();v.forEach((f,k)=>pluck(f,(t||a.currentTime)+k*.018,vol||.22,mute,direct))}
 
 /* tocar junto */
 let pl=null,cfg={seq:'G D Em C',b:1,som:true};
-function plStop(){if(pl){clearTimeout(pl.t);pl=null}}
-function plStart(){plStop();metStop();ctx();const seq=cfg.seq.split(' ');pl={i:-4,n:0};const go=()=>{const p=BAT[cfg.b][1],P=PM(p),L=P.n,i=pl.i;
-if(i<0){tone(1400,ctx().currentTime,.05,.4,'square');$('#st8').textContent='Prepare: '+(-i);pl.i++;pl.t=setTimeout(go,60000/S.bpm);return}
-const c=seq[Math.floor(i/L)%seq.length],k=i%L;if(k===0){$('#cur').innerHTML=chord(c);$('#nxt').innerHTML=chord(seq[(Math.floor(i/L)+1)%seq.length]);$('#st8').textContent='Volta '+(Math.floor(i/L/seq.length)+1)}
-if(cfg.som&&P.s[k]!=='-')hit(c,P.s[k],0,P.st(k));else if(P.st(k))tone(900,ctx().currentTime,.04,.3,'square');
-document.querySelectorAll('.beat span').forEach((e,j)=>e.classList.toggle('on',j===k));
-if(i===seq.length*L-1){S.songsPlayed++;save()}pl.i++;pl.t=setTimeout(go,30000/S.bpm)};go()}
+function plStop(){if(pl){clearInterval(pl.id);pl=null}}
+function plStart(){plStop();metStop();const a0=ctx(),seq=cfg.seq.split(' ');warm(seq);pl={i:-4,q:[],next:a0.currentTime+.25};
+const step=()=>{const t=pl.next,i=pl.i,P=PM(BAT[cfg.b][1]),L=P.n;
+if(i<0){tone(1400,t,.05,.4,'square');pl.q.push([t,()=>{const e=$('#st8');if(e)e.textContent='Prepare: '+(-i)}]);pl.i++;pl.next+=60/S.bpm;return}
+const c=seq[Math.floor(i/L)%seq.length],k=i%L,nx=seq[(Math.floor(i/L)+1)%seq.length],volta=Math.floor(i/L/seq.length)+1;
+if(cfg.som&&P.s[k]!=='-')hit(c,P.s[k],t,P.st(k));else if(P.st(k))tone(900,t,.04,.3,'square');
+pl.q.push([t,()=>{if(k===0){const u=$('#cur'),n=$('#nxt'),e=$('#st8');if(u)u.innerHTML=chord(c);if(n)n.innerHTML=chord(nx);if(e)e.textContent='Volta '+volta}document.querySelectorAll('.beat span').forEach((e,j)=>e.classList.toggle('on',j===k))}]);
+if(i===seq.length*L-1){S.songsPlayed++;save()}
+pl.i++;pl.next+=P.dt/S.bpm};
+pl.id=setInterval(()=>{if(!pl)return;const a=ctx();while(pl&&pl.next<a.currentTime+.15)step();while(pl&&pl.q.length&&pl.q[0][0]<=a.currentTime)pl.q.shift()[1]()},25)}
 function tocar(){const seq=cfg.seq.split(' ');return `<h1>Tocar junto</h1><div class="m">Os acordes passam no tempo, um por compasso.</div><div class="r"><select id="seq" aria-label="Sequência">${PROG.some(p=>p[1].join(' ')===cfg.seq)?'':`<option selected value="${cfg.seq}">${cfg.seq}</option>`}${PROG.map(p=>`<option value="${p[1].join(' ')}" ${cfg.seq===p[1].join(' ')?'selected':''}>${p[0]}: ${p[1].join(' ')}</option>`).join('')}</select><select id="bt" aria-label="Batida">${BAT.map((b,i)=>`<option value="${i}" ${cfg.b===i?'selected':''}>${b[0]}</option>`).join('')}</select><input id="own" placeholder="Ou digite sua sequência: C G Am F" aria-label="Sua sequência"></div>
 <div class="c"><div class="m" id="st8" style="text-align:center">Agora e próximo</div><div class="now"><div id="cur">${chord(seq[0])}</div><div id="nxt" class="next">${chord(seq[1%seq.length])}</div></div>${beat(BAT[cfg.b][1])}</div>
 <div class="r"><button class="p" data-a="pgo">Começar</button><button data-a="pstop">Parar</button><button data-a="som" aria-pressed="${cfg.som}">Som do violão</button></div><div class="r"><button data-bpm="-5">−5</button><b id="bpm">${S.bpm}</b> bpm<button data-bpm="5">+5</button><input type="range" id="sl" min="40" max="180" value="${S.bpm}" aria-label="Velocidade"></div>`}
@@ -258,12 +278,12 @@ else if(d.c)strum(d.c)});
 CH.G7='320001';
 /* só músicas tradicionais (domínio público), arranjo simplificado */
 const LIB=[
-{n:'Stand By Me',a:'Ben E. King · só acordes, simplificada',g:'Internacional',lvl:1,b:2,seq:'G Em C D G Em C D',t:'Toda a música, em loop:\n[G] [Em] [C] [D]\n[G] [Em] [C] [D]\nFinal: [G]'},
-{n:'Let It Be',a:'The Beatles · só acordes, simplificada',g:'Internacional',lvl:1,b:2,seq:'C G Am F C G F C',t:'Verso:\n[C] [G] [Am] [F]\n[C] [G] [F] [C]\nRefrão:\n[Am] [G] [F] [C]\n[C] [G] [F] [C]'},
-{n:'Knockin\' on Heaven\'s Door',a:'Bob Dylan · só acordes, simplificada',g:'Internacional',lvl:1,b:2,seq:'G D Am Am G D C C',t:'Verso e refrão, iguais:\n[G] [D] [Am]\n[G] [D] [C]'},
-{n:'La Bamba',a:'Ritchie Valens · só acordes, simplificada',g:'Internacional',lvl:2,b:3,seq:'C F G C F G C F',t:'Em loop:\n[C] [F] [G]\n[C] [F] [G]'},
-{n:'Zombie',a:'The Cranberries · só acordes, simplificada',g:'Rock',lvl:1,b:2,seq:'Em C G D',t:'Música inteira, em loop:\n[Em] [C] [G] [D]'},
-{n:'Sweet Home Alabama',a:'Lynyrd Skynyrd · só acordes, simplificada',g:'Rock',lvl:1,b:3,seq:'D C G G',t:'Verso e refrão:\n[D] [C] [G] [G]'},
+{n:'Stand By Me',a:'Ben E. King · só acordes, simplificada',g:'Internacional',lvl:1,b:1,seq:'G Em C D G Em C D',t:'Toda a música, em loop:\n[G] [Em] [C] [D]\n[G] [Em] [C] [D]\nFinal: [G]'},
+{n:'Let It Be',a:'The Beatles · só acordes, simplificada',g:'Internacional',lvl:1,b:1,seq:'C G Am F C G F C',t:'Verso:\n[C] [G] [Am] [F]\n[C] [G] [F] [C]\nRefrão:\n[Am] [G] [F] [C]\n[C] [G] [F] [C]'},
+{n:'Knockin\' on Heaven\'s Door',a:'Bob Dylan · só acordes, simplificada',g:'Internacional',lvl:1,b:1,seq:'G D Am Am G D C C',t:'Verso e refrão, iguais:\n[G] [D] [Am]\n[G] [D] [C]'},
+{n:'La Bamba',a:'Ritchie Valens · só acordes, simplificada',g:'Internacional',lvl:2,b:2,seq:'C F G C F G C F',t:'Em loop:\n[C] [F] [G]\n[C] [F] [G]'},
+{n:'Zombie',a:'The Cranberries · só acordes, simplificada',g:'Rock',lvl:1,b:1,seq:'Em C G D',t:'Música inteira, em loop:\n[Em] [C] [G] [D]'},
+{n:'Sweet Home Alabama',a:'Lynyrd Skynyrd · só acordes, simplificada',g:'Rock',lvl:1,b:2,seq:'D C G G',t:'Verso e refrão:\n[D] [C] [G] [G]'},
 {n:'Count on Me',a:'Bruno Mars · só acordes, simplificada',g:'Pop',lvl:1,b:1,seq:'C Em F Am',t:'Verso, em loop:\n[C] [Em] [F] [Am]'},
 {n:'I\'m Yours',a:'Jason Mraz · só acordes, simplificada',g:'Pop',lvl:2,b:1,seq:'C G Am F',t:'Capo na 4ª casa. Em loop:\n[C] [G] [Am] [F]'},
 {n:'Ciranda, Cirandinha',a:'Cantiga popular',g:'Cantigas',b:0,seq:'C G7 G7 C',t:'[C]Ciranda, ciran[G7]dinha\n[G7]Vamos todos ciran[C]dar\n[C]Vamos dar a meia [G7]volta\n[G7]Volta e meia vamos [C]dar'},
@@ -271,38 +291,38 @@ const LIB=[
 {n:'Marcha Soldado',a:'Cantiga popular',g:'Cantigas',b:0,seq:'C C G7 C',t:'[C]Marcha, soldado\nCabeça de pa[G7]pel\nSe não marchar di[G7]reito\nVai preso pro quar[C]tel'},
 {n:'Amazing Grace',a:'Hino tradicional, 1779',g:'Internacional',b:0,seq:'G G C G G G D D',t:'A[G]mazing grace, how [C]sweet the [G]sound\nThat saved a wretch like [D]me\nI [G]once was lost, but [C]now am [G]found\nWas [Em]blind, but [D]now I [G]see'},
 {n:'Oh! Susanna',a:'Stephen Foster, 1848',g:'Internacional',b:1,seq:'G G G D G G D G',t:'I [G]come from Alabama with my banjo on my [D]knee\nI\'m [G]going to Louisiana, my [D]true love for to [G]see'},
-{n:'House of the Rising Sun',lvl:2,a:'Tradicional',g:'Internacional',b:2,seq:'Am C D F Am E7 Am E7',t:'There [Am]is a [C]house in [D]New Or[F]leans\nThey [Am]call the [C]Rising [E7]Sun'}
+{n:'House of the Rising Sun',lvl:2,a:'Tradicional',g:'Internacional',b:1,seq:'Am C D F Am E7 Am E7',t:'There [Am]is a [C]house in [D]New Or[F]leans\nThey [Am]call the [C]Rising [E7]Sun'}
 ,{n:'Luar do Sertão',a:'Catulo da Paixão Cearense e João Pernambuco, 1914 (domínio público)',g:'Sertanejo',lvl:2,b:7,seq:'C G7 C C F C G7 C',t:'[C]Não há, ó gente, ó não\n[G7]Luar como esse do ser[C]tão\n[C]Não há, ó gente, ó não\n[G7]Luar como esse do ser[C]tão\n[F]Oh! que saudade do lu[C]ar da minha terra\n[G7]Lá na serra branquejando folhas secas pelo [C]chão\n[F]Este luar cá da ci[C]dade tão escuro\n[G7]Não tem aquela saudade do luar lá do ser[C]tão'}
-,{n:'Mulher Rendeira',a:'Tradicional do Nordeste',g:'Sertanejo',lvl:1,b:11,seq:'C G7 C G7 C',t:'[C]Olê, mulher rendei[G7]ra\nOlê, mulher ren[C]dá\n[C]Tu me ensinas a fazer ren[G7]da\nQue eu te ensino a namo[C]rar'}
-,{n:'Peixe Vivo',a:'Folclore de Minas Gerais',g:'Sertanejo',lvl:1,b:8,seq:'G D7 G D7 G',t:'[G]Como pode o peixe [D7]vivo\nViver fora da água [G]fria\nComo poderei vi[D7]ver\nSem a tua companhi[G]a'}
-,{n:'Meu Limão, Meu Limoeiro',a:'Folclore caipira',g:'Sertanejo',lvl:1,b:4,seq:'C G7 G7 C',t:'[C]Meu limão, meu limoei[G7]ro\nMeu pé de jacarandá\n[G7]Uma vez, tindolelê\n[C]Outra vez, tindolalá'}
+,{n:'Mulher Rendeira',a:'Tradicional do Nordeste',g:'Sertanejo',lvl:1,b:9,seq:'C G7 C G7 C',t:'[C]Olê, mulher rendei[G7]ra\nOlê, mulher ren[C]dá\n[C]Tu me ensinas a fazer ren[G7]da\nQue eu te ensino a namo[C]rar'}
+,{n:'Peixe Vivo',a:'Folclore de Minas Gerais',g:'Sertanejo',lvl:1,b:3,seq:'G D7 G D7 G',t:'[G]Como pode o peixe [D7]vivo\nViver fora da água [G]fria\nComo poderei vi[D7]ver\nSem a tua companhi[G]a'}
+,{n:'Meu Limão, Meu Limoeiro',a:'Folclore caipira',g:'Sertanejo',lvl:1,b:5,seq:'C G7 G7 C',t:'[C]Meu limão, meu limoei[G7]ro\nMeu pé de jacarandá\n[G7]Uma vez, tindolelê\n[C]Outra vez, tindolalá'}
 ,{n:'Capelinha de Melão',a:'Folclore',g:'Cantigas',lvl:1,b:0,seq:'C G7 G7 C',t:'[C]Capelinha de melão é de São [G7]João\n[G7]É de cravo, é de rosa, é de manjeri[C]cão'}
-,{n:'Roda sertaneja (exercício)',a:'Sem letra, para treinar a batida',g:'Sertanejo',lvl:1,b:4,seq:'A E7 A D A E7 A A',t:'Em loop:\n[A] [E7] [A] [D]\n[A] [E7] [A] [A]'}
-,{n:'Roda de guarânia (exercício)',a:'Sem letra, para treinar a batida 6/8',g:'Sertanejo',lvl:2,b:6,seq:'Am Dm E7 Am Dm E7 Am Am',t:'Em loop:\n[Am] [Dm] [E7] [Am]\n[Dm] [E7] [Am] [Am]'}
-,{n:'Valsa em Sol (exercício)',a:'Sem letra, para treinar a valsa 3/4',g:'Cantigas',lvl:1,b:8,seq:'G D7 G Em Am D7 G G',t:'Em loop:\n[G] [D7] [G] [Em]\n[Am] [D7] [G] [G]'}
+,{n:'Roda sertaneja (exercício)',a:'Sem letra, para treinar a batida',g:'Sertanejo',lvl:1,b:5,seq:'A E7 A D A E7 A A',t:'Em loop:\n[A] [E7] [A] [D]\n[A] [E7] [A] [A]'}
+,{n:'Roda de guarânia (exercício)',a:'Sem letra, para treinar a guarânia em 3 tempos, lenta',g:'Sertanejo',lvl:2,b:4,seq:'Am Dm E7 Am Dm E7 Am Am',t:'Em loop:\n[Am] [Dm] [E7] [Am]\n[Dm] [E7] [Am] [Am]'}
+,{n:'Valsa em Sol (exercício)',a:'Sem letra, para treinar a valsa 3/4',g:'Cantigas',lvl:1,b:3,seq:'G D7 G Em Am D7 G G',t:'Em loop:\n[G] [D7] [G] [Em]\n[Am] [D7] [G] [G]'}
 ];
 const ES=(n,g,l,b,t)=>({n,a:'Música de estudo, original',g,lvl:l,b,t});
 LIB.push(
-ES('Estrada de Terra','Sertanejo',1,4,'[C]Na estrada de terra eu vou de [G]novo\n[Am]Com o violão nas costas e o [F]coração\n[C]Cada curva me lembra de [G]você\n[Am]E o sol se põe na [F]solidão'),
-ES('Pôr do Sol na Roça','Sertanejo',1,4,'[G]O sol desce atrás da [D]serra\n[Em]O gado volta pro [C]curral\n[G]Eu pego o violão na [D]varanda\n[Em]E canto pro meu [C]quintal'),
-ES('Saudade de Casa','Sertanejo',2,9,'[A]Saí de casa de madru[E7]gada\n[A]Com a mala e o chapéu na [D]mão\n[A]Mas a saudade vem na es[E7]trada\n[D]E bate forte o cora[A]ção'),
-ES('Tropeiro Cantador','Sertanejo',2,5,'[D]Lá vai o tropeiro can[G]tando\n[D]Atrás da tropa a cami[A]nhar\n[D]Com a viola no [G]ombro\n[A]Ele faz o chão chorar'),
-ES('Cartas ao Vento','Sertanejo',3,6,'[Am]Escrevi cartas ao [Dm]vento\n[E7]Que nunca chegam a [Am]ti\n[Dm]Cada palavra é um la[E7]mento\n[F]Do amor que eu per[E7]di'),
-ES('Confio em Ti','Gospel',1,2,'[C]Confio em Ti, Senhor, em [G]todo o meu caminhar\n[Am]No vale ou na montanha, [F]Tu me vais guardar\n[C]Tua mão me segura, [G]não tenho o que temer\n[F]Em Ti eu descanso e [C]volto a viver'),
+ES('Estrada de Terra','Sertanejo',1,5,'[C]Na estrada de terra eu vou de [G]novo\n[Am]Com o violão nas costas e o [F]coração\n[C]Cada curva me lembra de [G]você\n[Am]E o sol se põe na [F]solidão'),
+ES('Pôr do Sol na Roça','Sertanejo',1,5,'[G]O sol desce atrás da [D]serra\n[Em]O gado volta pro [C]curral\n[G]Eu pego o violão na [D]varanda\n[Em]E canto pro meu [C]quintal'),
+ES('Saudade de Casa','Sertanejo',2,5,'[A]Saí de casa de madru[E7]gada\n[A]Com a mala e o chapéu na [D]mão\n[A]Mas a saudade vem na es[E7]trada\n[D]E bate forte o cora[A]ção'),
+ES('Tropeiro Cantador','Sertanejo',2,6,'[D]Lá vai o tropeiro can[G]tando\n[D]Atrás da tropa a cami[A]nhar\n[D]Com a viola no [G]ombro\n[A]Ele faz o chão chorar'),
+ES('Cartas ao Vento','Sertanejo',3,4,'[Am]Escrevi cartas ao [Dm]vento\n[E7]Que nunca chegam a [Am]ti\n[Dm]Cada palavra é um la[E7]mento\n[F]Do amor que eu per[E7]di'),
+ES('Confio em Ti','Gospel',1,1,'[C]Confio em Ti, Senhor, em [G]todo o meu caminhar\n[Am]No vale ou na montanha, [F]Tu me vais guardar\n[C]Tua mão me segura, [G]não tenho o que temer\n[F]Em Ti eu descanso e [C]volto a viver'),
 ES('Paz no Coração','Gospel',1,0,'[G]Há paz no meu cora[D]ção\n[Em]Mesmo no meio da dor [C]\n[G]Tu és o meu refú[D]gio\n[Em]Meu escudo e meu [C]louvor'),
 ES('Louvor da Manhã','Gospel',2,7,'[G]Quando o dia amanhe[D]ce\n[Em]Eu levanto a minha [C]voz\n[G]Obrigado pelo [D]novo\n[C]Que Tu fazes em [G]nós'),
-ES('Rocha Firme','Gospel',2,3,'[A]Sobre a rocha firme eu edifi[D]quei\n[A]Quando vem a chuva eu não tre[E]merei\n[A]Tua palavra é o meu ali[D]cerce\n[E]E em Ti eu per[A]manecerei'),
-ES('Aleluia no Vale','Gospel',3,8,'[C]Aleluia no [Am]vale\n[Dm]Aleluia na [G7]dor\n[C]Mesmo sem enten[E7]der\n[Am]Eu confio no [F]Senhor\n[Dm]Aleluia, aleluia, a[G7]leluia\n[C]Meu louvor é pra [C]Ti'),
-ES('Garagem','Rock',1,3,'[Em]Ligo o amplificador na [C]garagem\n[G]O vizinho vem reclamar [D]\n[Em]Mas a banda não vai pa[C]rar\n[G]Hoje a noite é pra to[D]car'),
+ES('Rocha Firme','Gospel',2,2,'[A]Sobre a rocha firme eu edifi[D]quei\n[A]Quando vem a chuva eu não tre[E]merei\n[A]Tua palavra é o meu ali[D]cerce\n[E]E em Ti eu per[A]manecerei'),
+ES('Aleluia no Vale','Gospel',3,3,'[C]Aleluia no [Am]vale\n[Dm]Aleluia na [G7]dor\n[C]Mesmo sem enten[E7]der\n[Am]Eu confio no [F]Senhor\n[Dm]Aleluia, aleluia, a[G7]leluia\n[C]Meu louvor é pra [C]Ti'),
+ES('Garagem','Rock',1,2,'[Em]Ligo o amplificador na [C]garagem\n[G]O vizinho vem reclamar [D]\n[Em]Mas a banda não vai pa[C]rar\n[G]Hoje a noite é pra to[D]car'),
 ES('Estrada Vazia','Rock',1,0,'[Am]Pé na estrada, sem des[G]tino\n[F]Vento forte no ros[C]to\n[Am]Deixo tudo para [G]trás\n[F]E o que importa é [C]ir'),
-ES('Cidade Cinza','Rock',2,3,'[E]Acordo na cidade [A]cinza\n[E]Corro atrás do tempo que pas[B7]sou\n[E]Mas a minha música me [A]guia\n[B7]E eu sigo sem medo do que [E]sou'),
-ES('Mil Voltas','Rock',2,3,'[D]O mundo dá mil [A]voltas\n[Bm]E eu continuo de [G]pé\n[D]Com a guitarra na [A]mão\n[Bm]Eu vou até onde [G]der'),
-ES('Palco Escuro','Rock',3,3,'[Am]Luz apagada no [F]palco\n[C]Só o silêncio res[G]ponde\n[Am]Eu toco a última [F]nota\n[E7]E a plateia se es[Am]conde'),
+ES('Cidade Cinza','Rock',2,2,'[E]Acordo na cidade [A]cinza\n[E]Corro atrás do tempo que pas[B7]sou\n[E]Mas a minha música me [A]guia\n[B7]E eu sigo sem medo do que [E]sou'),
+ES('Mil Voltas','Rock',2,2,'[D]O mundo dá mil [A]voltas\n[Bm]E eu continuo de [G]pé\n[D]Com a guitarra na [A]mão\n[Bm]Eu vou até onde [G]der'),
+ES('Palco Escuro','Rock',3,2,'[Am]Luz apagada no [F]palco\n[C]Só o silêncio res[G]ponde\n[Am]Eu toco a última [F]nota\n[E7]E a plateia se es[Am]conde'),
 ES('Domingo de Sol','Pop',1,1,'[C]Domingo de sol e eu sem ter o que [G]fazer\n[Am]Penso em você e [F]vou te escrever\n[C]Deixo um recado na [G]porta do seu coração\n[Am]Se quiser aparecer, [F]a casa é sua, então'),
 ES('Seu Sorriso','Pop',1,1,'[G]Seu sorriso ilumina [Em]o meu dia\n[C]Qualquer problema vira [D]alegria\n[G]Fica comigo mais um [Em]pouquinho\n[C]Que o mundo é bem melhor [D]juntinho'),
-ES('Maré Mansa','Pop',2,14,'[C]Maré mansa, [Am]pé na areia\n[F]Tarde azul de [G]verão\n[C]Você ri e eu [Am]esqueço\n[F]Tudo o que é [G]confusão'),
+ES('Maré Mansa','Pop',2,12,'[C]Maré mansa, [Am]pé na areia\n[F]Tarde azul de [G]verão\n[C]Você ri e eu [Am]esqueço\n[F]Tudo o que é [G]confusão'),
 ES('Coração de Neon','Pop',2,1,'[D]Luzes da cidade [Bm]piscando\n[G]Meu coração de neon [A]brilhando\n[D]Dança comigo até [Bm]o amanhecer\n[G]Que eu só quero [A]te ver'),
-ES('Voo Alto','Pop',3,13,'[C]Voo alto sem me [Am]preocupar\n[Dm]Deixo o vento me [G7]levar\n[C]Se o caminho for [E7]difícil\n[Am]Eu pego a sua [F]mão\n[Dm]E a gente [G7]vai [C]cantar')
+ES('Voo Alto','Pop',3,11,'[C]Voo alto sem me [Am]preocupar\n[Dm]Deixo o vento me [G7]levar\n[C]Se o caminho for [E7]difícil\n[Am]Eu pego a sua [F]mão\n[Dm]E a gente [G7]vai [C]cantar')
 );
 /* canções protegidas: só o atalho para a cifra no site de origem */
 let lib={q:'',g:'Todas',open:null},roll=null;
@@ -334,7 +354,7 @@ function rosa(min){const p=Math.min(1,min/S.dur),C=2*Math.PI*80;return `<svg cla
 
 /* ---------- capa ---------- */
 function capa(){const h=new Date().getHours();const T=[['hoje','Aula de hoje','Roteiro guiado do dia'],['curso','Curso de ritmo','Contar e tocar sem se perder'],['musicas','Músicas','Cifras por nível'],['tocar','Tocar junto','Acordes no tempo'],['treinos','Treinos','Jogos de ouvido e troca'],['trilha','Trilha','Seu caminho até o avançado'],['afinar','Afinador','Afine pelo microfone'],['ritmo','Metrônomo','Clique e batidas']];
-return `<div class="home"><div class="m">${h<5?'Boa madrugada':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}</div><h1>ASC Academy</h1><div class="show" aria-hidden="true"><div class="cordas">${[5,4,3.5,2.5,2,1.5].map((w,i)=>`<i style="--w:${w}px;--d:${i*.12}s"></i>`).join('')}</div><p class="s1">Do zero ao palco, um passo de cada vez.</p><p class="s2">Conte o tempo sem se perder.</p><p class="s3">Toque as músicas que você ama.</p></div><div class="m">Um pouco todo dia, até a música sair.</div><div class="stats"><div class="c"><b>${streak()}</b><span class="m">dias seguidos</span></div><div class="c"><b>${totalMin()}</b><span class="m">minutos</span></div><div class="c"><b>${Math.floor(xp()/500)+1}</b><span class="m">nível</span></div></div><div class="tiles">${T.map(t=>`<button data-tab="${t[0]}"><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')}</div></div>`}
+return `<div class="home"><div class="m">${h<5?'Boa madrugada':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}</div><h1>ASC Academy</h1><div class="show" aria-hidden="true"><div class="cordas">${[5,4,3.5,2.5,2,1.5].map((w,i)=>`<i style="--w:${w}px;--d:${i*.12}s"></i>`).join('')}</div><p class="s1">Do zero ao palco, um passo de cada vez.</p><p class="s2">Conte o tempo sem se perder.</p><p class="s3">Toque as músicas que você ama.</p></div><div class="m">Um pouco todo dia, até a música sair.</div><div class="m" style="opacity:.55;text-align:center">versão ${VERSAO.startsWith('__')?'de teste':VERSAO}</div><div class="stats"><div class="c"><b>${streak()}</b><span class="m">dias seguidos</span></div><div class="c"><b>${totalMin()}</b><span class="m">minutos</span></div><div class="c"><b>${Math.floor(xp()/500)+1}</b><span class="m">nível</span></div></div><div class="tiles">${T.map(t=>`<button data-tab="${t[0]}"><b>${t[1]}</b><small>${t[2]}</small></button>`).join('')}</div></div>`}
 /* ---------- afinador por corda ---------- */
 const CORDAS=[['Mizona','6ª · Mi',82.41],['Lá','5ª · Lá',110],['Ré','4ª · Ré',146.83],['Sol','3ª · Sol',196],['Si','2ª · Si',246.94],['Mizinha','1ª · Mi',329.63]];
 let sel=0,hist=[];
