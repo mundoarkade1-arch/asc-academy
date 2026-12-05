@@ -47,6 +47,9 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/asc.p12"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/asc.p12" >> "$GITHUB_ENV"
 
+      - name: Mostrar nomes (alias) da chave
+        run: keytool -list -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" 2>&1 | grep -E "PrivateKeyEntry|trustedCertEntry|Keystore type|Your keystore|Exception|password" || true
+
       - name: Compilar APK assinado
         working-directory: android
         run: gradle --no-daemon assembleRelease
