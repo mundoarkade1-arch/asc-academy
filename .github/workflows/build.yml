@@ -47,8 +47,12 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/asc.p12"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/asc.p12" >> "$GITHUB_ENV"
 
-      - name: Mostrar nomes (alias) da chave
-        run: keytool -list -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" 2>&1 | grep -E "PrivateKeyEntry|trustedCertEntry|Keystore type|Your keystore|Exception|password" || true
+      - name: Descobrir o alias da chave
+        run: |
+          ALIAS=$(keytool -list -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | grep PrivateKeyEntry | head -1 | cut -d, -f1)
+          if [ -z "$ALIAS" ]; then echo "::error::Nao achei chave no keystore. Confira KEYSTORE_BASE64 e KEYSTORE_PASSWORD."; exit 1; fi
+          echo "Alias usado: $ALIAS"
+          echo "KEY_ALIAS=$ALIAS" >> "$GITHUB_ENV"
 
       - name: Compilar APK assinado
         working-directory: android
