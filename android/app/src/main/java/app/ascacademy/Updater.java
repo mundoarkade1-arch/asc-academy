@@ -67,13 +67,22 @@ class Updater {
 
     boolean bloqueado() { return tela != null; }
 
-    void verificar() {
+    void verificar() { verificar(false); }
+
+    /** Chamado pelo botao "Procurar atualizacao" da tela de configuracoes: responde para a pagina. */
+    void verificarManual() { verificar(true); }
+
+    private void avisar(String resultado) {
+        app.runOnUiThread(() -> web.evaluateJavascript("window.ascAtualizacao&&window.ascAtualizacao('" + resultado + "')", null));
+    }
+
+    private void verificar(boolean manual) {
         // atualizacao ja conhecida continua obrigatoria, mesmo sem internet
         if (memoria.getInt("versao", 0) > BuildConfig.VERSION_CODE) {
             link = memoria.getString("link", null);
             bloquear();
         }
-        if (BuildConfig.REPO.isEmpty()) return;
+        if (BuildConfig.REPO.isEmpty()) { if (manual) avisar("erro"); return; }
         new Thread(() -> {
             try {
                 HttpURLConnection c = abrir("https://api.github.com/repos/" + BuildConfig.REPO + "/releases/latest");
@@ -84,7 +93,7 @@ class Updater {
                 }
                 JSONObject release = new JSONObject(texto.toString());
                 int nova = Integer.parseInt(release.getString("tag_name").replace("v", ""));
-                if (nova <= BuildConfig.VERSION_CODE) return;
+                if (nova <= BuildConfig.VERSION_CODE) { if (manual) avisar("atual"); return; }
                 JSONArray arquivos = release.getJSONArray("assets");
                 for (int i = 0; i < arquivos.length(); i++) {
                     JSONObject a = arquivos.getJSONObject(i);
@@ -95,8 +104,10 @@ class Updater {
                     app.runOnUiThread(() -> { link = url; bloquear(); });
                     return;
                 }
+                if (manual) avisar("erro");
             } catch (Exception ignored) {
                 // sem internet ou sem release: o app abre normalmente
+                if (manual) avisar("erro");
             }
         }).start();
     }

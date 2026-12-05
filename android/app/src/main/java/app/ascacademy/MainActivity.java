@@ -80,8 +80,9 @@ public class MainActivity extends Activity {
             }
         });
 
-        web.loadUrl("https://" + HOST + "/index.html");
         updater = new Updater(this, raiz, web);
+        web.addJavascriptInterface(new Ponte(this, updater), "AscApp");
+        web.loadUrl("https://" + HOST + "/index.html");
         pedirMicrofoneNaPrimeiraVez();
     }
 
