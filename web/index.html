@@ -123,16 +123,24 @@ const metro=()=>`<div class="c"><div class="big" id="bpm">${S.bpm}</div><div cla
 const beat=p=>{const P=PM(p);return `<div class="beat">${[...P.s].map((c,i)=>`<span>${{D:'↓',U:'↑',B:'●',b:'○',X:'×'}[c]||'·'}<small>${P.lab[i]}</small></span>`).join('')}</div><div class="m" style="text-align:center">Número = tempo do clique. ↓ desce, ↑ sobe, · passa sem tocar. ● baixo (só a corda grave), ○ baixo alternado, × abafada com a palma.</div>`};
 
 /* plano: minutos para 60 */
-function plan(){const w=new Date().getDay(),n=Object.keys(S.log).length,lvl=Math.max(n<10?0:n<25?1:2,nDone(0)<3?0:nDone(2)<3?1:2);
-const pares=[[['Em','Am'],['C','G'],['D','A']],[['G','C'],['D','Em'],['Am','E']],[['Am','C'],['G','D'],['F','C']]][lvl][w%3];
-const pr=PROG[[0,1,2][lvl]+(w%2?0:lvl===2?3:0)]||PROG[1];const b=BAT[Math.min(lvl+(w%2),3)];
+/* aula progressiva: uma batida nova por semana (da mais fácil para a mais difícil) e um par de acordes novo quando bate a meta */
+const RO=[0,2,1,3,4,8,5,10,11,9,12,13,15];
+const TR=[['Em','Am'],['Am','C'],['C','G'],['G','D'],['D','A'],['A','E7'],['E','A'],['G','Em'],['D','Em'],['C','F'],['Am','F'],['G','Bm']];
+const trKey=p=>p.join('-'),META=15;
+const trIdx=()=>{let i=0;while(i<TR.length-1&&(S.best[trKey(TR[i])]||0)>=META)i++;return i};
+const semana=()=>Math.min(RO.length-1,Math.floor(Object.keys(S.log).length/7));
+function prog(){const w=semana(),t=TR[trIdx()];return `<div class="c"><b>Semana ${w+1}</b><div class="m">Batida da semana: <b>${BAT[RO[w]][0]}</b>. Troca de acorde da vez: <b>${t.join(' e ')}</b> (meta: ${META} trocas em 1 minuto; seu recorde: ${S.best[trKey(t)]||0}). Uma batida nova entra a cada 7 dias de prática.</div></div>`}
+function plan(){const dia=new Date().getDay(),w=semana(),ti=trIdx(),par=TR[ti],rev=ti?TR[dia%ti]:null,bi=RO[w],b=BAT[bi],bpm=BPMS[bi]||60,ri=w?RO[dia%w]:0,rb=BAT[ri],pr=PROG[Math.min(5,Math.floor(ti/2))],g=w<2?0:w<4?1:2;
 return [
 {t:'Afinar e alongar',m:5,d:'Afine as 6 cordas na aba Afinar. Depois abra e feche as mãos e gire os punhos sem forçar.',tuner:1},
-{t:'Aquecimento 1-2-3-4',m:8,d:'Na 6ª corda, aperte as casas 1, 2, 3 e 4 com um dedo para cada casa. Repita até a 1ª corda e volte. Uma nota por clique, palheta alternada.',met:1,bpm:60},
-{t:'Acordes do dia',m:10,d:'Monte cada acorde e toque corda por corda. Se alguma soar abafada, aproxime o dedo do traste e arredonde a mão. Monte e solte 10 vezes.',ch:pares},
-{t:'Troca de acordes',m:12,d:`Troque entre ${pares[0]} e ${pares[1]}. Conte quantas trocas limpas você faz em 1 minuto e anote o recorde. Depois repita devagar, movendo os dedos juntos.`,ch:pares,count:pares.join('-')},
-{t:'Batida: '+b[0],m:10,d:'Abafe as cordas e treine só a mão direita. A mão sobe e desce sem parar, mesmo quando não toca. Depois junte com um acorde.',pat:b[1],met:1,bpm:65},
-{t:'Música: '+pr[0],m:12,d:'Toque a sequência com a batida de hoje, 4 tempos por acorde. Não pare nos erros. Se travar, diminua 10 no metrônomo.',ch:pr[1],pat:b[1],met:1,bpm:60},
+{t:'Aquecimento 1-2-3-4',m:6,d:'Na 6ª corda, aperte as casas 1, 2, 3 e 4 com um dedo para cada casa. Repita até a 1ª corda e volte. Uma nota por clique, palheta alternada.',met:1,bpm:60},
+{t:'Acordes do dia',m:8,d:'Monte cada acorde e toque corda por corda. Se alguma soar abafada, aproxime o dedo do traste e arredonde a mão. Monte e solte 10 vezes.',ch:par},
+{t:'Troca de acordes: '+par.join(' e '),m:12,d:`Troque entre ${par[0]} e ${par[1]}. Conte quantas trocas limpas você faz em 1 minuto e anote o recorde. Meta: ${META} trocas para liberar o próximo par de acordes. Mova os dedos juntos, sem pressa.`,ch:par,count:trKey(par)},
+...(rev?[{t:'Revisão: '+rev.join(' e '),m:3,d:'Troque de novo, devagar e limpo, só para não esquecer.',ch:rev}]:[]),
+{t:'Batida da semana: '+b[0],m:10,d:`Esta é a batida da semana ${w+1}. Abafe as cordas e treine só a mão direita: ela desce e sobe sem parar e só toca onde há seta. Depois junte com o acorde ${par[0]}.`,pat:b[1],met:1,bpm},
+...(w?[{t:'Revisão de batida: '+rb[0],m:3,d:'Uma batida que você já aprendeu. Toque devagar, só para manter a mão afiada.',pat:rb[1],met:1,bpm:BPMS[ri]||60}]:[]),
+{t:'Exercício de tempo',m:4,d:g?`O clique fica mudo por ${g} compasso(s) a cada 4. Mantenha a batida e confira, quando o clique voltar, se continua junto.`:'Bata uma palma em cada clique e conte em voz alta "1 e 2 e 3 e 4 e". Sem violão, só o tempo.',met:1,bpm:60,pat:g?b[1]:null,gap:g},
+{t:'Música: '+pr[0],m:10,d:'Toque a sequência com a batida da semana, um acorde por compasso. Não pare nos erros. Se travar, diminua 10 no metrônomo.',ch:pr[1],pat:b[1],met:1,bpm:60},
 {t:'Fechamento livre',m:3,d:'Toque o que quiser. No fim, pense em uma coisa que melhorou hoje.'}]}
 
 /* ---------- curso de ritmo: separa a contagem da mão, um passo por vez ---------- */
@@ -153,7 +161,7 @@ let tab='capa',les=null,tick,lock;
 const left=()=>Math.max(0,les.end?Math.ceil((les.end-Date.now())/1000):les.rest);
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function credit(){const now=left();const d=les.seen-now;if(d>0){S.log[day()]=(S.log[day()]||0)+d;les.seen=now;save()}}
-function step(i){metStop();if(i>=les.p.length){les.done=true;clearInterval(tick);lock&&lock.release().catch(()=>{});lock=null;return render()}les.i=i;les.rest=Math.round(les.p[i].m*60*S.dur/60);les.seen=les.rest;les.end=0;pat=les.p[i].pat||null;if(les.p[i].bpm)S.bpm=les.p[i].bpm;render();scrollTo(0,0)}
+function step(i){metStop();if(i>=les.p.length){les.done=true;clearInterval(tick);lock&&lock.release().catch(()=>{});lock=null;return render()}les.i=i;les.rest=Math.round(les.p[i].m*60*S.dur/60);les.seen=les.rest;les.end=0;pat=les.p[i].pat||null;gap=les.p[i].gap||0;if(les.p[i].bpm)S.bpm=les.p[i].bpm;render();scrollTo(0,0)}
 function playPause(){ctx();if(les.end){credit();les.rest=left();les.end=0}else if(les.rest>0){les.end=Date.now()+les.rest*1000;navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{})}render()}
 tick=null;
 function loop(){if(!les||les.done||!les.end)return;credit();const s=left();const e=$('#time');if(e)e.textContent=fmt(s);if(!s){les.end=0;les.rest=0;metStop();const t=ctx().currentTime;[660,880,1100].forEach((f,k)=>tone(f,t+k*.2,.3,.4));render()}}
@@ -164,7 +172,7 @@ function hoje(){
 if(les&&les.done)return `<h1>Aula concluída</h1><div class="c">Hoje você praticou <b>${Math.floor((S.log[day()]||0)/60)} min</b>. Sequência: <b>${streak()} dia(s)</b>.</div><button class="p" data-a="sair">Voltar ao início</button>`;
 if(les){const x=les.p[les.i],k=x.count;return `<div class="m">Etapa ${les.i+1} de ${les.p.length}</div><progress max="${les.p.length}" value="${les.i}"></progress><h2>${x.t}</h2><div class="big" id="time">${fmt(left())}</div><div class="r"><button class="p" data-a="play">${les.end?'Pausar':left()?'Começar tempo':'Tempo encerrado'}</button><button data-a="next">${les.i===les.p.length-1?'Concluir':'Próxima etapa'}</button><button data-a="sair">Sair</button></div><div class="c">${x.d}</div>${x.ch?chords(x.ch):''}${x.pat?beat(x.pat):''}${k?`<div class="c">Recorde de trocas em 1 min (${k}): <b>${S.best[k]||0}</b><div class="r"><input id="rec" type="number" min="0" inputmode="numeric" placeholder="Trocas de hoje" aria-label="Trocas de hoje"><button data-a="rec">Anotar</button></div></div>`:''}${x.met?metro():''}${x.tuner?'<button data-tab="afinar">Abrir afinador</button>':''}`}
 const p=plan(),min=Math.floor((S.log[day()]||0)/60);let dias='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const m=Math.floor((S.log[day(d)]||0)/60);dias+=`<div style="flex:1;text-align:center"><div style="height:60px;display:flex;align-items:flex-end"><div style="width:100%;height:${Math.min(100,m/60*100)}%;background:var(--ac)"></div></div><div class="m">${'DSTQQSS'[d.getDay()]}<br>${m}</div></div>`}
-return `<div class="hero"><h1>${streak()?streak()+' dia(s) seguidos':'Bora tocar?'}</h1>${rosa(min)}${les?'':'<button class="p" data-a="go">Iniciar aula</button>'}</div><div class="r" role="group" aria-label="Duração">${[20,40,60].map(v=>`<button data-dur="${v}" aria-pressed="${S.dur===v}">${v} min</button>`).join('')}</div><div class="tiles"><button data-tab="afinar">Afinador</button><button data-tab="ritmo">Metrônomo</button><button data-tab="curso">Curso de ritmo</button></div><h2>Roteiro de hoje</h2>${p.map((x,i)=>`<div class="song"><div class="cover" style="--h:${i%2?'#7dd3fc':'#5eead4'}">${i+1}</div><span><b>${x.t}</b><small>${Math.round(x.m*S.dur/60*10)/10} min</small></span></div>`).join('')}<h2>Últimos 7 dias</h2><div class="c" style="display:flex;gap:6px">${dias}</div>`}
+return `<div class="hero"><h1>${streak()?streak()+' dia(s) seguidos':'Bora tocar?'}</h1>${rosa(min)}${les?'':'<button class="p" data-a="go">Iniciar aula</button>'}</div><div class="r" role="group" aria-label="Duração">${[20,40,60].map(v=>`<button data-dur="${v}" aria-pressed="${S.dur===v}">${v} min</button>`).join('')}</div><div class="tiles"><button data-tab="afinar">Afinador</button><button data-tab="ritmo">Metrônomo</button><button data-tab="curso">Curso de ritmo</button></div>${prog()}<h2>Roteiro de hoje</h2>${p.map((x,i)=>`<div class="song"><div class="cover" style="--h:${i%2?'#7dd3fc':'#5eead4'}">${i+1}</div><span><b>${x.t}</b><small>${Math.round(x.m*S.dur/60*10)/10} min</small></span></div>`).join('')}<h2>Últimos 7 dias</h2><div class="c" style="display:flex;gap:6px">${dias}</div>`}
 function ritmo(){return `<h1>Metrônomo</h1>${metro()}<h2>Batidas</h2><div class="r">${BAT.map((b,i)=>`<button data-pat="${i}" aria-pressed="${pat===b[1]}">${b[0]}</button>`).join('')}<button data-pat="-1" aria-pressed="${!pat}">Só o clique</button></div>${pat?beat(pat):''}`}
 
 const STR=[['6ª Mi',82.41],['5ª Lá',110],['4ª Ré',146.83],['3ª Sol',196],['2ª Si',246.94],['1ª Mi',329.63]];
