@@ -30,16 +30,24 @@ class Updater {
     private Button botao;
     private String link;
     private boolean ocupado;
+    // id da sessao de instalacao em andamento; so resultados dessa sessao sao aceitos
+    private volatile int sessaoAtual = -1;
 
     private final BroadcastReceiver resultado = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
+            // antes do Android 13 o receiver nao pode ser fechado para outros apps:
+            // ignora qualquer aviso que nao seja da nossa sessao de instalacao
+            if (sessaoAtual < 0 || i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1) != sessaoAtual) return;
             int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
-                Intent confirmar = i.getParcelableExtra(Intent.EXTRA_INTENT);
+                Intent confirmar = Build.VERSION.SDK_INT >= 33
+                        ? i.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class)
+                        : i.getParcelableExtra(Intent.EXTRA_INTENT);
                 if (confirmar != null) app.startActivity(confirmar);
                 liberarBotao("Confirme a instalação na tela do Android.");
             } else if (status != PackageInstaller.STATUS_SUCCESS) {
+                sessaoAtual = -1;
                 liberarBotao("A instalação não terminou. Toque para tentar de novo.");
             }
         }
@@ -82,6 +90,7 @@ class Updater {
                     JSONObject a = arquivos.getJSONObject(i);
                     if (!a.getString("name").endsWith(".apk")) continue;
                     String url = a.getString("browser_download_url");
+                    if (!url.startsWith("https://")) continue;
                     memoria.edit().putInt("versao", nova).putString("link", url).apply();
                     app.runOnUiThread(() -> { link = url; bloquear(); });
                     return;
@@ -157,6 +166,7 @@ class Updater {
                 p.setAppPackageName(app.getPackageName());
                 if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
                 id = instalador.createSession(p);
+                sessaoAtual = id;
                 try (PackageInstaller.Session sessao = instalador.openSession(id)) {
                     HttpURLConnection c = abrir(link);
                     try (InputStream in = c.getInputStream();
@@ -172,6 +182,7 @@ class Updater {
                     sessao.commit(PendingIntent.getBroadcast(app, id, retorno, bandeiras).getIntentSender());
                 }
             } catch (Exception e) {
+                sessaoAtual = -1;
                 if (id >= 0) try { instalador.abandonSession(id); } catch (Exception ignored) { }
                 app.runOnUiThread(() -> liberarBotao("Falhou o download. Confira a internet e tente de novo."));
             }
