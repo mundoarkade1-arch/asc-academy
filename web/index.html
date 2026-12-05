@@ -270,11 +270,34 @@ const LIB=[
 ,{n:'Roda de guarânia (exercício)',a:'Sem letra, para treinar a batida 6/8',g:'Sertanejo',lvl:2,b:6,seq:'Am Dm E7 Am Dm E7 Am Am',t:'Em loop:\n[Am] [Dm] [E7] [Am]\n[Dm] [E7] [Am] [Am]'}
 ,{n:'Valsa em Sol (exercício)',a:'Sem letra, para treinar a valsa 3/4',g:'Cantigas',lvl:1,b:8,seq:'G D7 G Em Am D7 G G',t:'Em loop:\n[G] [D7] [G] [Em]\n[Am] [D7] [G] [G]'}
 ];
+const ES=(n,g,l,b,t)=>({n,a:'Música de estudo, original',g,lvl:l,b,t});
+LIB.push(
+ES('Estrada de Terra','Sertanejo',1,4,'[C]Na estrada de terra eu vou de [G]novo\n[Am]Com o violão nas costas e o [F]coração\n[C]Cada curva me lembra de [G]você\n[Am]E o sol se põe na [F]solidão'),
+ES('Pôr do Sol na Roça','Sertanejo',1,4,'[G]O sol desce atrás da [D]serra\n[Em]O gado volta pro [C]curral\n[G]Eu pego o violão na [D]varanda\n[Em]E canto pro meu [C]quintal'),
+ES('Saudade de Casa','Sertanejo',2,9,'[A]Saí de casa de madru[E7]gada\n[A]Com a mala e o chapéu na [D]mão\n[A]Mas a saudade vem na es[E7]trada\n[D]E bate forte o cora[A]ção'),
+ES('Tropeiro Cantador','Sertanejo',2,5,'[D]Lá vai o tropeiro can[G]tando\n[D]Atrás da tropa a cami[A]nhar\n[D]Com a viola no [G]ombro\n[A]Ele faz o chão chorar'),
+ES('Cartas ao Vento','Sertanejo',3,6,'[Am]Escrevi cartas ao [Dm]vento\n[E7]Que nunca chegam a [Am]ti\n[Dm]Cada palavra é um la[E7]mento\n[F]Do amor que eu per[E7]di'),
+ES('Confio em Ti','Gospel',1,2,'[C]Confio em Ti, Senhor, em [G]todo o meu caminhar\n[Am]No vale ou na montanha, [F]Tu me vais guardar\n[C]Tua mão me segura, [G]não tenho o que temer\n[F]Em Ti eu descanso e [C]volto a viver'),
+ES('Paz no Coração','Gospel',1,0,'[G]Há paz no meu cora[D]ção\n[Em]Mesmo no meio da dor [C]\n[G]Tu és o meu refú[D]gio\n[Em]Meu escudo e meu [C]louvor'),
+ES('Louvor da Manhã','Gospel',2,7,'[G]Quando o dia amanhe[D]ce\n[Em]Eu levanto a minha [C]voz\n[G]Obrigado pelo [D]novo\n[C]Que Tu fazes em [G]nós'),
+ES('Rocha Firme','Gospel',2,3,'[A]Sobre a rocha firme eu edifi[D]quei\n[A]Quando vem a chuva eu não tre[E]merei\n[A]Tua palavra é o meu ali[D]cerce\n[E]E em Ti eu per[A]manecerei'),
+ES('Aleluia no Vale','Gospel',3,8,'[C]Aleluia no [Am]vale\n[Dm]Aleluia na [G7]dor\n[C]Mesmo sem enten[E7]der\n[Am]Eu confio no [F]Senhor\n[Dm]Aleluia, aleluia, a[G7]leluia\n[C]Meu louvor é pra [C]Ti'),
+ES('Garagem','Rock',1,3,'[Em]Ligo o amplificador na [C]garagem\n[G]O vizinho vem reclamar [D]\n[Em]Mas a banda não vai pa[C]rar\n[G]Hoje a noite é pra to[D]car'),
+ES('Estrada Vazia','Rock',1,0,'[Am]Pé na estrada, sem des[G]tino\n[F]Vento forte no ros[C]to\n[Am]Deixo tudo para [G]trás\n[F]E o que importa é [C]ir'),
+ES('Cidade Cinza','Rock',2,3,'[E]Acordo na cidade [A]cinza\n[E]Corro atrás do tempo que pas[B7]sou\n[E]Mas a minha música me [A]guia\n[B7]E eu sigo sem medo do que [E]sou'),
+ES('Mil Voltas','Rock',2,3,'[D]O mundo dá mil [A]voltas\n[Bm]E eu continuo de [G]pé\n[D]Com a guitarra na [A]mão\n[Bm]Eu vou até onde [G]der'),
+ES('Palco Escuro','Rock',3,3,'[Am]Luz apagada no [F]palco\n[C]Só o silêncio res[G]ponde\n[Am]Eu toco a última [F]nota\n[E7]E a plateia se es[Am]conde'),
+ES('Domingo de Sol','Pop',1,1,'[C]Domingo de sol e eu sem ter o que [G]fazer\n[Am]Penso em você e [F]vou te escrever\n[C]Deixo um recado na [G]porta do seu coração\n[Am]Se quiser aparecer, [F]a casa é sua, então'),
+ES('Seu Sorriso','Pop',1,1,'[G]Seu sorriso ilumina [Em]o meu dia\n[C]Qualquer problema vira [D]alegria\n[G]Fica comigo mais um [Em]pouquinho\n[C]Que o mundo é bem melhor [D]juntinho'),
+ES('Maré Mansa','Pop',2,14,'[C]Maré mansa, [Am]pé na areia\n[F]Tarde azul de [G]verão\n[C]Você ri e eu [Am]esqueço\n[F]Tudo o que é [G]confusão'),
+ES('Coração de Neon','Pop',2,1,'[D]Luzes da cidade [Bm]piscando\n[G]Meu coração de neon [A]brilhando\n[D]Dança comigo até [Bm]o amanhecer\n[G]Que eu só quero [A]te ver'),
+ES('Voo Alto','Pop',3,13,'[C]Voo alto sem me [Am]preocupar\n[Dm]Deixo o vento me [G7]levar\n[C]Se o caminho for [E7]difícil\n[Am]Eu pego a sua [F]mão\n[Dm]E a gente [G7]vai [C]cantar')
+);
 /* canções protegidas: só o atalho para a cifra no site de origem */
 let lib={q:'',g:'Todas',open:null},roll=null;
 function rollStop(){clearInterval(roll);roll=null}
 const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const HUE={Cantigas:'#5eead4',Internacional:'#7dd3fc','Forró':'#fbbf24',MPB:'#f472b6',Pop:'#818cf8',Rock:'#fb7185',Sertanejo:'#a3e635',Bossa:'#38bdf8',Minhas:'#c4b5fd'};
+const HUE={Cantigas:'#5eead4',Internacional:'#7dd3fc','Forró':'#fbbf24',MPB:'#f472b6',Pop:'#818cf8',Gospel:'#fcd34d',Rock:'#fb7185',Sertanejo:'#a3e635',Bossa:'#38bdf8',Minhas:'#c4b5fd'};
 const cover=(n,g)=>`<div class="cover" style="--h:${HUE[g]||'#c4b5fd'}">${esc([...n][0].toUpperCase())}</div>`;
 const LV=['Suas músicas','Fáceis','Intermediárias','Difíceis'];
 const todas=()=>[...LIB.map(x=>({lvl:1,...x})),...S.songs.map((x,i)=>({n:x.n,a:'Salva por você',g:'Minhas',lvl:0,b:x.b,t:x.t,mine:i}))];
@@ -285,7 +308,7 @@ return [0,1,2,3].map(v=>{const l=a.filter(([x])=>x.lvl===v);return l.length?`<h2
 function musicas(){const x=lib.open!==null&&todas()[lib.open];
 if(x){const used=[...new Set([...x.t.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]))].filter(c=>CH[c]);
 return `<button data-a="volta">Voltar</button><h1>${esc(x.n)}</h1><div class="m">${esc(x.a)}${x.mine===undefined?' · arranjo simplificado':''}</div><div class="c"><h3>Batida: ${BAT[x.b][0]}</h3>${beat(BAT[x.b][1])}</div>${chords(used)}<div class="r">${x.seq||used.length?'<button class="p" data-a="junto">Tocar junto</button>':''}<button data-a="rola" aria-pressed="${!!roll}">Rolagem automática</button>${x.mine!==undefined?`<button data-del="${x.mine}">Apagar</button>`:''}</div><div class="c cifra">${cifraHTML(x.t)}</div>`}
-return `<h1>Músicas</h1><input id="q" placeholder="Buscar música ou artista" aria-label="Buscar" value="${esc(lib.q)}"><div class="r">${['Todas','Cantigas','Sertanejo','Rock','MPB','Pop','Forró','Bossa','Internacional','Minhas'].map(g=>`<button data-gen="${g}" aria-pressed="${lib.g===g}">${g}</button>`).join('')}</div><div id="lista">${lista()}</div>
+return `<h1>Músicas</h1><input id="q" placeholder="Buscar música ou artista" aria-label="Buscar" value="${esc(lib.q)}"><div class="r">${['Todas','Cantigas','Sertanejo','Gospel','Rock','MPB','Pop','Forró','Bossa','Internacional','Minhas'].map(g=>`<button data-gen="${g}" aria-pressed="${lib.g===g}">${g}</button>`).join('')}</div><div id="lista">${lista()}</div>
 <details class="c"><summary><b>Adicionar uma cifra minha</b></summary><div class="r"><input id="sn" placeholder="Nome" aria-label="Nome"><select id="sb" aria-label="Batida">${BAT.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join('')}</select><textarea id="st" rows="5" placeholder="Acordes entre colchetes: [C]letra [G7]letra" aria-label="Cifra"></textarea></div><button data-a="add">Salvar música</button></details>`}
 document.addEventListener('input',e=>{if(e.target.id==='q'){lib.q=e.target.value;$('#lista').innerHTML=lista()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
