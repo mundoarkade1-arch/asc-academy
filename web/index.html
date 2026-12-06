@@ -112,8 +112,8 @@ const ALT={C:[3,0],G:[2,0],D:[1,0],A:[0,0],Am:[0,0],Em:[1,2],E:[1,2],Dm:[1,0],A7
 function bass(c,alt,t){const f=[...CH[c]],i=f.findIndex(x=>x!=='x');let q=[i,+f[i]];if(alt&&ALT[c])q=ALT[c];pluck(hz(MIDI[q[0]]+q[1]),t||ctx().currentTime,alt?.4:.55)}
 function hit(c,ch,t,strong){const w=t||ctx().currentTime;
 if(ch==='D')strum(c,false,strong?.3:.2,0,t);
-else if(ch==='U')strum(c,true,.13,0,t);
-else if(ch==='u')hi(c,w,.5,.12,3);
+else if(ch==='U')strum(c,true,.19,0,t);
+else if(ch==='u')hi(c,w,.4,.45,3);
 else if(ch==='B'||ch==='b')bass(c,ch==='b',t);
 else if(ch==='X'){damp(w);strum(c,false,.1,.03,t,true);scratch(w,.85,2000,.9)}
 else if(ch==='M'){damp(w);lo(c,w,.38,.06,3);scratch(w,.85,1400,.9)}}
@@ -201,9 +201,11 @@ const PB={};
 function pbuf(f){const a=ctx(),sr=a.sampleRate,key=Math.round(f*20)+'_'+sr;if(PB[key])return PB[key];const b=a.createBuffer(1,Math.floor(sr*2.5),sr),d=b.getChannelData(0),p=sr/f,n=Math.floor(p-.5),fr=p-.5-n,C=(1-fr)/(1+fr);let x1=0,y1=0;const l=new Float32Array(n).map(()=>Math.random()-.5);let j=0,prev=0;for(let i=0;i<d.length;i++){const v=l[j],lp=.998*(v+prev)/2;prev=v;const y=C*lp+x1-C*y1;x1=lp;y1=y;l[j]=y;d[i]=v;j=(j+1)%n}PB[key]=b;return b}
 function warm(list){const seen={};(list||[]).forEach(c=>{if(!CH[c]||seen[c])return;seen[c]=1;const f=[...CH[c]];f.forEach((x,i)=>{if(x!=='x')pbuf(hz(MIDI[i]+ +x))});const k=f.findIndex(x=>x!=='x');pbuf(hz(MIDI[k]+ +f[k]));if(ALT[c])pbuf(hz(MIDI[ALT[c][0]]+ALT[c][1]))})}
 let RB=null;
-function rbus(){const a=ctx();if(!RB||RB.c!==a){const g=a.createGain();g.connect(a.destination);RB={c:a,g}}return RB.g}
-/* a palma fecha sobre as cordas: tudo o que ainda soava para na hora (o acorde do tempo 1 do vanerão, por exemplo) */
-function damp(t){const g=rbus().gain;g.setValueAtTime(1,Math.max(0,t-.002));g.linearRampToValueAtTime(.03,t+.004);g.setValueAtTime(.03,t+.035);g.linearRampToValueAtTime(1,t+.04)}
+function nbus(a){const g=a.createGain();g.connect(a.destination);return g}
+function rbus(){const a=ctx();if(!RB||RB.c!==a)RB={c:a,g:nbus(a)};return RB.g}
+/* a palma fecha sobre as cordas: o que ainda soava para de vez (o acorde do tempo 1 do vanerão, por exemplo).
+   Cada abafada fecha o grupo de notas anterior e abre um novo grupo para as notas seguintes. */
+function damp(t){const a=ctx();rbus();const old=RB.g;old.gain.setValueAtTime(1,Math.max(0,t-.002));old.gain.linearRampToValueAtTime(0,t+.005);RB.g=nbus(a);setTimeout(()=>{try{old.disconnect()}catch(e){}},4000)}
 function pluck(f,when,vol,dur,direct){const a=ctx(),s=a.createBufferSource();s.buffer=pbuf(f);const g=a.createGain();g.gain.value=vol||.6;const w=when||a.currentTime;if(dur){g.gain.setValueAtTime(g.gain.value,w);g.gain.exponentialRampToValueAtTime(.001,w+dur)}s.connect(g).connect(direct?a.destination:rbus());s.start(when||0);if(dur)s.stop(w+dur+.05)}
 
 

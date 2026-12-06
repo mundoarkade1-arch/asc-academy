@@ -60,3 +60,8 @@ Samba e bossa nova continuam como estavam (convenção); as fontes que achei nã
 ## Ainda não confirmado
 - A variação "completa" do vanerão (↓ ↑ ↑ ↓ ↑ ↑ ↓) vem de um comentário de fórum com a notação truncada, por isso não entrou.
 - Samba e bossa seguem por convenção.
+
+## Correção de som (revisão 4)
+- O toque para cima (↑) soava abafado por ter cauda curta demais: agora soa com corda e só para quando a próxima abafada fecha a palma.
+- A abafada só baixava o volume por um instante e o acorde antigo voltava a soar 40 ms depois; agora ela corta de vez. Medido no áudio: som que sobra depois da abafada = 8% (vanerão, xote, samba) e 0% (reggae).
+- Toque para cima do pop e do xote ficou mais audível.
