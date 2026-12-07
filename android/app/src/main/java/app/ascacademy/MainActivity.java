@@ -20,6 +20,7 @@ public class MainActivity extends Activity {
     private static final int PEDIDO_INICIO = 2;   // microfone pedido ao abrir o app pela primeira vez
     private WebView web;
     private Updater updater;
+    private Ponte ponte;
     private PermissionRequest pedidoMic;
 
     @Override
@@ -81,7 +82,8 @@ public class MainActivity extends Activity {
         });
 
         updater = new Updater(this, raiz, web);
-        web.addJavascriptInterface(new Ponte(this, updater), "AscApp");
+        ponte = new Ponte(this, updater);
+        web.addJavascriptInterface(ponte, "AscApp");
         web.loadUrl("https://" + HOST + "/index.html");
         pedirMicrofoneNaPrimeiraVez();
     }
@@ -105,7 +107,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); updater.verificar(); }
 
-    @Override protected void onDestroy() { updater.encerrar(); super.onDestroy(); }
+    @Override protected void onDestroy() { updater.encerrar(); ponte.encerrar(); super.onDestroy(); }
 
     private AlertDialog dialogoSair;
 
