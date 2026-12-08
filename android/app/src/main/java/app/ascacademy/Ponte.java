@@ -1,6 +1,14 @@
 package app.ascacademy;
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.speech.tts.Voice;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
 import android.view.WindowManager;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
@@ -18,6 +26,7 @@ public class Ponte {
             @Override public void onInit(int status) {
                 if (status != TextToSpeech.SUCCESS) return;
                 tts.setLanguage(new Locale("pt", "BR"));
+                escolherVoz();
                 pronto = true;
                 if (pendente != null) { falarAgora(pendente); pendente = null; }
             }
@@ -27,6 +36,38 @@ public class Ponte {
     private TextToSpeech tts;
     private boolean pronto;
     private String pendente;
+
+    /** Fixa sempre a mesma voz pt-BR (preferindo as que funcionam sem internet) e a lembra entre aberturas do app. */
+    private void escolherVoz() {
+        try {
+            Set<Voice> todas = tts.getVoices();
+            if (todas == null) return;
+            List<Voice> ok = new ArrayList<Voice>();
+            for (Voice v : todas) {
+                Locale l = v.getLocale();
+                if (l == null || !"pt".equals(l.getLanguage()) || !"BR".equals(l.getCountry())) continue;
+                if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                ok.add(v);
+            }
+            if (ok.isEmpty()) return;
+            SharedPreferences sp = app.getSharedPreferences("voz", Context.MODE_PRIVATE);
+            String salva = sp.getString("nome", null);
+            Voice escolhida = null;
+            for (Voice v : ok) if (v.getName().equals(salva)) escolhida = v;
+            if (escolhida == null) {
+                Collections.sort(ok, new Comparator<Voice>() {
+                    @Override public int compare(Voice a, Voice b) {
+                        boolean ra = a.isNetworkConnectionRequired(), rb = b.isNetworkConnectionRequired();
+                        if (ra != rb) return ra ? 1 : -1;
+                        return a.getName().compareTo(b.getName());
+                    }
+                });
+                escolhida = ok.get(0);
+                sp.edit().putString("nome", escolhida.getName()).apply();
+            }
+            tts.setVoice(escolhida);
+        } catch (Exception e) { /* mantem a voz padrao do aparelho */ }
+    }
 
     private void falarAgora(String texto) { tts.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "aula"); }
 
