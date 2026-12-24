@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (!HOST.equals(u.getHost())) return null;
                 String nome = u.getPath().substring(1);
-                String tipo = nome.endsWith(".html") ? "text/html" : nome.endsWith(".png") ? "image/png" : "application/json";
+                String tipo = nome.endsWith(".html") ? "text/html" : nome.endsWith(".js") ? "text/javascript" : nome.endsWith(".png") ? "image/png" : "application/json";
                 try {
                     InputStream in = getAssets().open(nome);
                     return new WebResourceResponse(tipo, "UTF-8", in);

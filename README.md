@@ -1,6 +1,12 @@
 # ASC Academy
 
-App para estudar violão.
+App para estudar violão, com professor digital: o aluno avança por **domínio de habilidades** (87 habilidades, do absoluto zero ao avançado), com aula, teste, diagnóstico de dificuldades, aula do dia adaptativa e revisão.
+
+Leia `docs/PEDAGOGIA.md` (como funciona) e `docs/RELATORIO-FINAL.md` (o que foi feito, testado e o que falta validar em aparelho).
+
+## Testes
+`node tests/run.js` roda os testes automáticos (progressão, bloqueio, retenção, revisão, migração de dados, análise de áudio, consistência do curso). O GitHub roda isso antes de publicar: se falhar, nada é publicado.
+`tests/ui.smoke.js` e `tests/ui.mic.js` testam a interface e o fluxo do microfone num navegador simulado (precisam de `npm i jsdom`; não rodam no GitHub).
 
 ## Publicar
 1. Em Settings > Secrets and variables > Actions, crie: KEYSTORE_BASE64, KEYSTORE_PASSWORD e KEY_PASSWORD (o alias da chave é descoberto sozinho).
